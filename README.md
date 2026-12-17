@@ -3,34 +3,34 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.svg">
       <source media="(prefers-color-scheme: light)" srcset="docs/wordmark-light.svg">
-      <img src="docs/wordmark-light.svg" width="248" alt="RAC-Nav">
+      <img src="docs/wordmark-light.svg" width="278" alt="RAC-Nav">
     </picture>
   </a>
 </p>
 
+<h3 align="center">Benchmarking and Improving Social Robot Navigation<br>in Dynamic Human Environments</h3>
+
 <p align="center">
-  <strong>Benchmarking and Improving Social Robot Navigation in Dynamic Human Environments</strong>
+  Mengyang&nbsp;Li<sup>1,2*</sup> &nbsp; Shengmin&nbsp;Song<sup>3,2*</sup> &nbsp; Youquan&nbsp;Liu<sup>4,2</sup> &nbsp; Wenhui&nbsp;Wei<sup>5</sup><br>
+  Alan&nbsp;Liang<sup>2</sup> &nbsp; Yu&nbsp;Yang<sup>6</sup> &nbsp; Runnan&nbsp;Chen<sup>2†</sup>&nbsp;&nbsp;&nbsp;Yuexin&nbsp;Ma<sup>1†</sup>
 </p>
 
 <p align="center">
-  Mengyang Li<sup>1,2*</sup>, Shengmin Song<sup>3,2*</sup>, Youquan Liu<sup>4,2</sup>, Wenhui Wei<sup>5</sup>,<br>
-  Alan Liang<sup>2</sup>, Yu Yang<sup>6</sup>, Runnan Chen<sup>2†</sup>, Yuexin Ma<sup>1†</sup>
-</p>
-
-<p align="center">
-  <sup>1</sup> ShanghaiTech University &nbsp; <sup>2</sup> Shanghai Innovation Institute (ESI Lab) &nbsp; <sup>3</sup> Southeast University<br>
-  <sup>4</sup> Fudan University &nbsp; <sup>5</sup> University of Science and Technology of China &nbsp; <sup>6</sup> Zhejiang University<br>
+  <sub>¹&nbsp;ShanghaiTech&nbsp;University</sub> &nbsp; <sub>²&nbsp;Shanghai&nbsp;Innovation&nbsp;Institute&nbsp;(ESI&nbsp;Lab)</sub> &nbsp; <sub>³&nbsp;Southeast&nbsp;University</sub><br>
+  <sub>⁴&nbsp;Fudan&nbsp;University</sub> &nbsp; <sub>⁵&nbsp;University&nbsp;of&nbsp;Science&nbsp;and&nbsp;Technology&nbsp;of&nbsp;China</sub> &nbsp; <sub>⁶&nbsp;Zhejiang&nbsp;University</sub><br>
   <sub>* Equal contribution &nbsp;·&nbsp; † Corresponding authors</sub>
 </p>
 
 <p align="center">
-  <a href="https://rac-nav.github.io/"><strong>Project Page</strong></a> &nbsp;·&nbsp;
-  <a href="https://rac-nav.github.io/assets/RAC-Nav.pdf"><strong>Paper (PDF)</strong></a> &nbsp;·&nbsp;
-  <a href="https://huggingface.co/datasets/SII-ESILab/RAC-NavBench"><strong>Dataset</strong></a>
+  <a href="https://rac-nav.github.io/"><img src="https://img.shields.io/badge/Project%20Page-333399.svg?logo=googlehome&amp;logoColor=79baff" height="22" alt="Project Page"></a>
+  <a href="https://rac-nav.github.io/assets/RAC-Nav.pdf"><img src="https://img.shields.io/badge/Paper-PDF-b5212f.svg?logo=readme&amp;logoColor=white" height="22" alt="Paper (PDF)"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-b7890a.svg" height="22" alt="Code license: MIT"></a>
+  <a href="https://huggingface.co/datasets/SII-ESILab/RAC-NavBench"><img src="https://img.shields.io/badge/Hugging%20Face-Dataset-624aff.svg?logo=huggingface" height="22" alt="Hugging Face Dataset"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Docs-Quick%20Start-21845d.svg" height="22" alt="Quick Start"></a>
 </p>
 
 <p align="center">
-  <a href="https://rac-nav.github.io/"><img src="docs/scenes.webp" width="704" alt="A robot navigates a Tokyo sidewalk before the view expands to all 32 scenes."></a>
+  <a href="https://rac-nav.github.io/"><img src="docs/scenes.webp" width="824" alt="A robot navigates a Tokyo sidewalk before the view expands to all 32 scenes."></a>
 </p>
 
 ## Reach, Avoid, Comply
