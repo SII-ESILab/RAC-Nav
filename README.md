@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <sup>1</sup> ShanghaiTech University &nbsp; <sup>2</sup> Shanghai Innovation Institute &nbsp; <sup>3</sup> Southeast University<br>
+  <sup>1</sup> ShanghaiTech University &nbsp; <sup>2</sup> Shanghai Innovation Institute (ESI Lab) &nbsp; <sup>3</sup> Southeast University<br>
   <sup>4</sup> Fudan University &nbsp; <sup>5</sup> University of Science and Technology of China &nbsp; <sup>6</sup> Zhejiang University<br>
   <sub>* Equal contribution &nbsp;·&nbsp; † Corresponding authors</sub>
 </p>
