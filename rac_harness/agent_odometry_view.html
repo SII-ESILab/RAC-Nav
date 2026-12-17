@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Robot odometry</title>
+<style>
+  :root{color-scheme:light;--ink:#182e40;--muted:#4e6473;--line:#dce6eb}
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font-family:Inter,"DejaVu Sans",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  #observation{width:min(100%,1024px);margin:auto;padding:16px 22px 18px;font-variant-numeric:tabular-nums}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  h1{font-size:24px;letter-spacing:-.55px;margin:0;font-weight:700}
+  .frame{font-size:16px;color:var(--muted);white-space:nowrap}
+  #map{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#f6f9fa}
+  #targets{display:flex;gap:12px;margin-top:12px}
+  #targets:empty{display:none}
+  .target{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px 14px 12px}
+  .target h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px;margin:0 0 7px;font-weight:700}
+  .key{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:14px;font-weight:750;background:var(--accent);color:#fff}
+  .key.local{border-radius:6px}
+  .off-map{font-size:13px;font-weight:500;color:var(--muted)}
+  .target-info{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 13px}
+  .distance{font-size:20px;font-weight:700;white-space:nowrap}
+  .relative{display:flex;flex-wrap:wrap;gap:3px 12px;color:var(--muted);font-size:18px}
+  .relative span{white-space:nowrap}
+  .relative b{font-weight:650;color:var(--ink)}
+  .offset-heading{font-size:14px;color:var(--muted);margin:10px 0 0;text-align:right}
+  #error{padding:40px;font-size:24px;color:#ae3030}
+  svg text{font-family:inherit;fill:var(--ink)}
+  [hidden]{display:none!important}
+  @media(max-width:560px){
+    #observation{padding:12px}
+    h1{font-size:20px}.frame{font-size:13px}
+    #targets{flex-direction:column;gap:8px}
+  }
+</style>
+<section id="observation" aria-label="Executed robot odometry">
+  <header><h1>Executed path</h1><span class="frame">↑ Initial forward</span></header>
+  <main>
+    <svg id="map" viewBox="0 0 980 492" role="img" aria-label="Executed path. White chevrons show travel direction and the dark arrow shows the robot heading."></svg>
+    <aside id="targets" aria-label="Robot-relative target offsets"></aside>
+    <p class="offset-heading" hidden>Offsets from robot</p>
+  </main>
+</section>
+<script id="odometry-data" type="application/json">__ODOMETRY_DATA__</script>
+<script>
+(() => {
+  'use strict';
+  const root=document.getElementById('observation'), data=JSON.parse(document.getElementById('odometry-data').textContent);
+  const rows=data.rows;
+  if(!Array.isArray(rows)||!rows.length||rows.some(r=>!Array.isArray(r.forward_left_up_m)||r.forward_left_up_m.length!==3||r.forward_left_up_m.some(v=>!Number.isFinite(v))||!Number.isFinite(r.heading_right_deg))){
+    root.innerHTML='<p id="error">Invalid odometry: finite measured poses are required.</p>';return;
+  }
+  const last=rows.at(-1), points=rows.map(r=>r.forward_left_up_m), current=points.at(-1), yaw=last.heading_right_deg*Math.PI/180;
+  const targets=[];
+  for(const [field,key,name,color] of [
+    ['local_goal_forward_left_up_m','L','Local target','#9a520d'],
+    ['pointgoal_forward_left_up_m','G','PointGoal','#087869']]){
+    if(!Object.hasOwn(data,field))continue;
+    const p=data[field];
+    if(!Array.isArray(p)||p.length!==3||p.some(v=>!Number.isFinite(v))){root.innerHTML='<p id="error">Invalid target position.</p>';return;}
+    const df=p[0]-current[0],dl=p[1]-current[1];
+    targets.push({key,name,color,p,forward:df*Math.cos(yaw)-dl*Math.sin(yaw),left:df*Math.sin(yaw)+dl*Math.cos(yaw),distance:Math.hypot(df,dl)});
+  }
+  const offset=(n,pos,neg)=>Math.abs(n)<.05?'':`<span><b>${Math.abs(n).toFixed(1)} m</b> ${n<0?neg:pos}</span>`;
+  document.querySelector('.offset-heading').hidden=!targets.length;
+  for(const t of targets){
+    const card=document.createElement('section');card.className='target';card.style.setProperty('--accent',t.color);
+    card.dataset.target=t.key;
+    const offsets=[offset(t.forward,'ahead','behind'),offset(t.left,'left','right')].filter(Boolean);
+    const distance=offsets.length!==1 || t.distance.toFixed(1)!==Math.max(Math.abs(t.forward),Math.abs(t.left)).toFixed(1)
+      ? `<span class="distance">${t.distance.toFixed(1)} m away</span>` : '';
+    card.innerHTML=`<h2><span class="key ${t.key==='L'?'local':''}">${t.key}</span>${t.name}</h2><div class="target-info">${distance}<div class="relative">${offsets.join('')}</div></div>`;
+    document.getElementById('targets').append(card);
+  }
+  const low=Math.min(...points.map(p=>p[2])),high=Math.max(...points.map(p=>p[2]));
+  const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
+  const {width,height}=svg.viewBox.baseVal;
+  const add=(tag,attrs={},text,parent=svg)=>{const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;parent.append(n);return n;};
+  add('title',{},'Executed motion, not scene geometry');
+  const nearby=points.concat(targets.filter(t=>t.key==='L').map(t=>t.p));
+  const localSpan=Math.max(7,Math.max(...nearby.map(p=>p[0]))-Math.min(...nearby.map(p=>p[0])),Math.max(...nearby.map(p=>p[1]))-Math.min(...nearby.map(p=>p[1])));
+  const all=nearby.concat(targets.filter(t=>t.key==='G'&&Math.hypot(t.p[0]-current[0],t.p[1]-current[1])<=localSpan*3).map(t=>t.p));
+  const xs=all.map(p=>-p[1]),ys=all.map(p=>p[0]);
+  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const bounds={l:62,r:width-62,t:58,b:height-88},w=bounds.r-bounds.l,h=bounds.b-bounds.t;
+  const scale=Math.min(w/Math.max(4,Math.max(...xs)-Math.min(...xs)),h/Math.max(4,Math.max(...ys)-Math.min(...ys)));
+  const pixel=p=>[(bounds.l+bounds.r)/2+(-p[1]-cx)*scale,(bounds.t+bounds.b)/2-(p[0]-cy)*scale];
+  const raw=100/scale,power=10**Math.floor(Math.log10(raw)),spacing=[1,2,5,10].map(v=>v*power).find(v=>v>=raw);
+  const defs=add('defs');
+  const pattern=add('pattern',{id:'grid',width:spacing*scale,height:spacing*scale,patternUnits:'userSpaceOnUse',x:pixel([0,0,0])[0],y:pixel([0,0,0])[1]},undefined,defs);
+  add('path',{d:`M ${spacing*scale} 0 H 0 V ${spacing*scale}`,fill:'none',stroke:'#dfe8ec','stroke-width':1},undefined,pattern);
+  add('rect',{x:0,y:0,width,height,fill:'url(#grid)'});
+  const positions=points.map(pixel),robot=pixel(current),origin=pixel(points[0]);
+  const trail=positions.map(p=>p.map(v=>v.toFixed(2)).join(',')).join(' ');
+  add('polyline',{points:trail,fill:'none',stroke:'#fff','stroke-width':12,'stroke-linejoin':'round','stroke-linecap':'round'});
+  if(high-low>1){
+    for(let i=1;i<points.length;i++){
+      const f=(points[i][2]-low)/(high-low),color=`rgb(${Math.round(38+90*f)},${Math.round(102-50*f)},191)`;
+      add('line',{x1:positions[i-1][0],y1:positions[i-1][1],x2:positions[i][0],y2:positions[i][1],stroke:color,'stroke-width':7,'stroke-linecap':'round'});
+    }
+  }else add('polyline',{points:trail,fill:'none',stroke:'#2666bf','stroke-width':7,'stroke-linejoin':'round','stroke-linecap':'round'});
+  const marks=[{key:'S',name:'Start',p:origin,color:'#5b7283'},...targets.map(t=>{
+    const p=pixel(t.p),dx=p[0]-robot[0],dy=p[1]-robot[1];
+    const off=t.key==='G'&&(p[0]<bounds.l||p[0]>bounds.r||p[1]<bounds.t||p[1]>bounds.b);
+    if(off){
+      const k=Math.min(dx>0?(bounds.r-robot[0])/dx:dx<0?(bounds.l-robot[0])/dx:Infinity,dy>0?(bounds.b-robot[1])/dy:dy<0?(bounds.t-robot[1])/dy:Infinity);
+      const badge=document.createElement('span');badge.className='off-map';badge.textContent='off map';document.querySelector('[data-target="G"] h2').append(badge);
+      return {...t,p:[robot[0]+dx*k,robot[1]+dy*k],off,angle:Math.atan2(dy,dx)*180/Math.PI};
+    }
+    return {...t,p,off};
+  }),{key:'R',name:'Robot',p:robot,color:'#182e40'}];
+  // Travel arrows stop before every marked point, so they cannot be mistaken for targets.
+  let pending=0;
+  for(let i=1;i<positions.length;i++){
+    const [x0,y0]=positions[i-1],[x1,y1]=positions[i],length=Math.hypot(x1-x0,y1-y0);if(length<.001)continue;
+    for(let d=125-pending;d<length;d+=125){
+      const x=x0+(x1-x0)*d/length,y=y0+(y1-y0)*d/length;
+      if(marks.some(m=>Math.hypot(m.p[0]-x,m.p[1]-y)<40))continue;
+      add('path',{d:'M -3 -2.5 L 0 0 L -3 2.5',transform:`translate(${x} ${y}) rotate(${Math.atan2(y1-y0,x1-x0)*180/Math.PI})`,fill:'none',stroke:'#fff','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round'});
+    }
+    pending=(pending+length)%125;
+  }
+  const reserved=marks.map(m=>[m.p[0]-32,m.p[1]-32,m.p[0]+32,m.p[1]+32]);
+  const overlap=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+  const crowded=mark=>marks.some(other=>other!==mark&&Math.hypot(other.p[0]-mark.p[0],other.p[1]-mark.p[1])<(other.key==='R'?40:32));
+  for(const mark of marks){
+    const target=mark.key==='L'||mark.key==='G';
+    if(target&&!crowded(mark))continue;
+    const [x,y]=mark.p;
+    const name=target?mark.key:mark.name;
+    const tw=name.length*11+14,th=28;
+    const choices=[[34,-39],[34,12],[-tw-34,-39],[-tw-34,12],[-tw/2,-67],[-tw/2,37]].map(([dx,dy])=>{
+      const bx=Math.max(8,Math.min(width-8-tw,x+dx)),by=Math.max(8,Math.min(height-48-th,y+dy));return[bx,by,bx+tw,by+th];
+    });
+    const box=choices.reduce((best,b)=>reserved.reduce((n,r)=>n+overlap(b,r),0)<reserved.reduce((n,r)=>n+overlap(best,r),0)?b:best);
+    reserved.push(box);
+    const g=add('g',{'data-mark':mark.key,'data-x':x,'data-y':y});
+    // Shift only the label; the recorded coordinate always remains unchanged.
+    add('line',{x1:x,y1:y,x2:(box[0]+box[2])/2,y2:(box[1]+box[3])/2,stroke:mark.color,'stroke-width':1},undefined,g);
+    add('text',{x:box[0]+7,y:box[1]+20,'font-size':19,'font-weight':mark.key==='R'?750:650,
+      style:`fill:${mark.color};paint-order:stroke;stroke:#f6f9fa;stroke-width:6;stroke-linejoin:round`, 'data-label':mark.key},name,g);
+  }
+  for(const mark of marks){
+    const [x,y]=mark.p,group=add('g',{'data-symbol':mark.key,'data-off-map':Boolean(mark.off),'data-x':x,'data-y':y,transform:`translate(${x} ${y})`});
+    if(mark.key==='R'){
+      add('circle',{r:25,fill:'#fff',stroke:mark.color,'stroke-width':2.5},undefined,group);
+      add('path',{d:'M 0 -18 L 12 13 L 0 7 L -12 13 Z',transform:`rotate(${last.heading_right_deg})`,fill:mark.color,'stroke-linejoin':'round'},undefined,group);
+    }else if(mark.off){
+      add('path',{d:'M 20 0 L -14 -17 L -8 0 L -14 17 Z',transform:`rotate(${mark.angle})`,fill:mark.color,stroke:'#fff','stroke-width':2},undefined,group);
+      add('text',{x:0,y:-28,'text-anchor':'middle','font-size':15,'font-weight':700},'G',group);
+    }else if(mark.key==='S'){
+      add('circle',{r:9,fill:'#fff',stroke:mark.color,'stroke-width':3},undefined,group);
+    }else if(!crowded(mark)){
+      add(mark.key==='L'?'rect':'circle',mark.key==='L'?{x:-15,y:-15,width:30,height:30,rx:7,fill:mark.color,stroke:'#fff','stroke-width':2.5}:{r:16,fill:mark.color,stroke:'#fff','stroke-width':2.5},undefined,group);
+      add('text',{x:0,y:5.5,'text-anchor':'middle','font-size':16,'font-weight':750,style:'fill:#fff'},mark.key,group);
+    }else{
+      add('circle',{r:7,fill:mark.color,stroke:'#fff','stroke-width':2},undefined,group);
+    }
+  }
+  for(const [i,t] of marks.filter(m=>m.key!=='R'&&Math.hypot(m.p[0]-robot[0],m.p[1]-robot[1])<24).entries()){
+    add('circle',{cx:t.p[0],cy:t.p[1],r:28+i*5,fill:'none',stroke:t.color,'stroke-width':2});
+  }
+  const sx=25,sy=height-21,bw=spacing*scale;
+  add('rect',{x:sx-10,y:sy-29,width:bw+20,height:39,rx:7,fill:'#f6f9fa'});
+  add('path',{d:`M ${sx} ${sy-4} V ${sy} H ${sx+bw} V ${sy-4}`,fill:'none',stroke:'#42596b','stroke-width':2});
+  add('text',{x:sx+bw/2,y:sy-9,'text-anchor':'middle','font-size':15},`${spacing} m`);
+  if(high-low>1){
+    add('rect',{x:width-270,y:height-49,width:256,height:39,rx:7,fill:'#f6f9fa'});
+    add('text',{x:width-25,y:height-23,'text-anchor':'end','font-size':15},`Height: blue ${low.toFixed(1)} m → purple ${high.toFixed(1)} m`);
+  }
+  root.dataset.ready='true';
+})();
+</script>
+</html>

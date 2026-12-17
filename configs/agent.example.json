@@ -1,0 +1,13 @@
+{
+  "task_type": "pointgoal",
+  "model": "MODEL_ID",
+  "harness": "provider_tools",
+  "command": ["python", "-m", "rac_harness.provider_agent", "--provider", "openai", "--model", "MODEL_ID"],
+  "execution": "direct",
+  "timeout_s": 600,
+  "supports_token_usage": true,
+  "sensors": {
+    "observation_dt_s": 0.1,
+    "views": [{"name":"front","width":640,"height":360,"hfov_deg":90,"yaw_deg":0,"pitch_deg":0,"depth":false}]
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "socialnav-map",
+  "profile_id": "socialnav-map-released-camera-v1",
+  "task_type": "pointgoal",
+  "checkpoint": null,
+  "source_basis": "official_evaluator",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "pointgoal/SocialNav-Map/Falcon/habitat-lab/habitat/config/benchmark/nav/socialnav_v2/falcon_hm3d_task.yaml",
+      "commit": "da997b2c21fb6dd08f996104bcad07a46c084290",
+      "url": "https://github.com/linglingxiansen/SocialNav-Map/blob/da997b2c21fb6dd08f996104bcad07a46c084290/Falcon/habitat-lab/habitat/config/benchmark/nav/socialnav_v2/falcon_hm3d_task.yaml"
+    },
+    {
+      "path": "pointgoal/SocialNav-Map/socialnav-map/arguments.py",
+      "commit": "da997b2c21fb6dd08f996104bcad07a46c084290",
+      "url": "https://github.com/linglingxiansen/SocialNav-Map/blob/da997b2c21fb6dd08f996104bcad07a46c084290/socialnav-map/arguments.py"
+    },
+    {
+      "path": "pointgoal/SocialNav-Map/Falcon/habitat-lab/habitat/articulated_agents/robots/spot_robot.py",
+      "commit": "da997b2c21fb6dd08f996104bcad07a46c084290",
+      "url": "https://github.com/linglingxiansen/SocialNav-Map/blob/da997b2c21fb6dd08f996104bcad07a46c084290/Falcon/habitat-lab/habitat/articulated_agents/robots/spot_robot.py"
+    },
+    {
+      "commit": "c449842a5bfbc13c5fcaa016166923fb7b88248f",
+      "url": "https://huggingface.co/datasets/ai-habitat/hab_spot_arm/blob/c449842a5bfbc13c5fcaa016166923fb7b88248f/urdf/hab_spot_arm.urdf"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.5216957756226979,
+          0.0,
+          0.7162940963003903
+        ],
+        "yaw_left_deg": -0.0,
+        "pitch_up_deg": 8.033078746883858,
+        "roll_clockwise_deg": -1.272221872585407e-14
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 640,
+        "height": 480,
+        "K": [
+          [
+            388.1910413097385,
+            0.0,
+            320.0
+          ],
+          [
+            0.0,
+            388.1910413097385,
+            240.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": {
+        "projection": "pinhole",
+        "width": 640,
+        "height": 480,
+        "K": [
+          [
+            388.1910413097385,
+            0.0,
+            320.0
+          ],
+          [
+            0.0,
+            388.1910413097385,
+            240.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "min_m": 0.5,
+        "max_m": 10.0,
+        "unit": "meters",
+        "semantics": "distance_to_image_plane",
+        "range_policy": "clip"
+      }
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [
+    "Released mapper defaults declare 0.88 m, and YAML declares POSITION=1.25 m; the Spot articulated jaw overrides that position at runtime. Resolve its real reset mount from URDF FK.",
+    "Mapper height is bound to the actual selected jaw-camera mount.",
+    "Mapping frame 160x120 and model preprocessing depth range 0.5..5 m remain explicit backend parameters."
+  ],
+  "backend_parameters": {
+    "env_frame_width": 640,
+    "env_frame_height": 480,
+    "frame_width": 160,
+    "frame_height": 120,
+    "hfov": 79.0,
+    "camera_height": 0.7162940963003903,
+    "min_depth": 0.5,
+    "max_depth": 5.0
+  },
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run",
+  "mount_resolution": {
+    "implementation": "released reset arm joint FK; fixed virtual camera on benchmark body",
+    "joint_positions": [
+      0.0,
+      -3.14,
+      0.0,
+      3.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "attached_link_id": 6,
+    "base_ground_height_m": 0.48
+  }
+}

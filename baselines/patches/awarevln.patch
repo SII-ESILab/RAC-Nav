@@ -1,0 +1,23 @@
+diff --git a/llava/model/language_model/llava_llama.py b/llava/model/language_model/llava_llama.py
+index c221885..3678a26 100644
+--- a/llava/model/language_model/llava_llama.py
++++ b/llava/model/language_model/llava_llama.py
+@@ -191,8 +191,14 @@ def resolve_model_class(architecture: str) -> type:
+ REASON_TOKEN_STR = "<BEGIN_OF_REASONING>"
+ ACT_TOKEN_STR = "<BEGIN_OF_ACTION>"
+
+-# Register all historical model_type strings so old checkpoints load config correctly.
++# Transformers validates each registration against config.model_type. Historical
++# checkpoint names need matching config subclasses, with the same model schema.
+ for _model_type in ("awarevln_llama", "llava_llama", "onetwovla_navid_llama"):
+-    AutoConfig.register(_model_type, LlavaLlamaConfig)
+-
+-AutoModel.register(LlavaLlamaConfig, AwareVLNModel)
++    _config_class = LlavaLlamaConfig if _model_type == LlavaLlamaConfig.model_type else type(
++        "LlavaLlamaConfig", (LlavaLlamaConfig,), {"model_type": _model_type}
++    )
++    AutoConfig.register(_model_type, _config_class)
++    _model_class = AwareVLNModel if _config_class is LlavaLlamaConfig else type(
++        "AwareVLNModel", (AwareVLNModel,), {"config_class": _config_class}
++    )
++    AutoModel.register(_config_class, _model_class)

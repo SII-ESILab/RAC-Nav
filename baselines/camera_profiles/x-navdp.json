@@ -1,0 +1,94 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "x-navdp",
+  "profile_id": "x-navdp-released-camera-v1",
+  "task_type": "pointgoal",
+  "checkpoint": "pointgoal/X-NavDP/.weights/X-NavDP",
+  "source_basis": "official_evaluator",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "pointgoal/X-NavDP/baselines/x-navdp/src/environment/robots/go2_config.py",
+      "commit": "bff5eb8857f50e082243fb455d312409daabc3aa",
+      "url": "https://github.com/InternRobotics/NavDP/blob/bff5eb8857f50e082243fb455d312409daabc3aa/baselines/x-navdp/src/environment/robots/go2_config.py"
+    },
+    {
+      "path": "pointgoal/X-NavDP/baselines/x-navdp/eval/config/eval_pointgoal/quadruped_clutter_hard.yaml",
+      "commit": "bff5eb8857f50e082243fb455d312409daabc3aa",
+      "url": "https://github.com/InternRobotics/NavDP/blob/bff5eb8857f50e082243fb455d312409daabc3aa/baselines/x-navdp/eval/config/eval_pointgoal/quadruped_clutter_hard.yaml"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.32,
+          0.0,
+          0.6
+        ],
+        "yaw_left_deg": -0.0,
+        "pitch_up_deg": -10.000433034522706,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 640,
+        "height": 360,
+        "K": [
+          [
+            326.398559570312,
+            0.0,
+            320.0
+          ],
+          [
+            0.0,
+            326.398559570312,
+            180.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": {
+        "projection": "pinhole",
+        "width": 640,
+        "height": 360,
+        "K": [
+          [
+            326.398559570312,
+            0.0,
+            320.0
+          ],
+          [
+            0.0,
+            326.398559570312,
+            180.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "min_m": 0.01,
+        "max_m": 100.0,
+        "unit": "meters",
+        "semantics": "distance_to_image_plane",
+        "range_policy": "zero"
+      }
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [
+    "Use the actual simulated centred principal point implied by aperture/focal length; the source comment also quotes a different physical-device principal point.",
+    "Go2 reset height 0.4 m plus camera offset 0.2 m; USD quaternion is converted to optical axes."
+  ],
+  "backend_parameters": {},
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}

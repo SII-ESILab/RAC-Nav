@@ -1,0 +1,96 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "falcon",
+  "profile_id": "falcon-released-camera-v1",
+  "task_type": "pointgoal",
+  "checkpoint": "pointgoal/Falcon/.weights/pretrained_model/falcon_noaux_25.pth",
+  "source_basis": "official_evaluator",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "pointgoal/Falcon/habitat-lab/habitat/config/benchmark/nav/socialnav_v2/falcon_hm3d_task.yaml",
+      "commit": "d15ef512c4b1451f9daeaf6d4d7ecc702ed57430",
+      "url": "https://github.com/Zeying-Gong/Falcon/blob/d15ef512c4b1451f9daeaf6d4d7ecc702ed57430/habitat-lab/habitat/config/benchmark/nav/socialnav_v2/falcon_hm3d_task.yaml"
+    },
+    {
+      "path": "pointgoal/Falcon/habitat-lab/habitat/articulated_agents/robots/spot_robot.py",
+      "commit": "d15ef512c4b1451f9daeaf6d4d7ecc702ed57430",
+      "url": "https://github.com/Zeying-Gong/Falcon/blob/d15ef512c4b1451f9daeaf6d4d7ecc702ed57430/habitat-lab/habitat/articulated_agents/robots/spot_robot.py"
+    },
+    {
+      "path": "pointgoal/Falcon/habitat-lab/habitat/articulated_agents/manipulator.py",
+      "commit": "d15ef512c4b1451f9daeaf6d4d7ecc702ed57430",
+      "url": "https://github.com/Zeying-Gong/Falcon/blob/d15ef512c4b1451f9daeaf6d4d7ecc702ed57430/habitat-lab/habitat/articulated_agents/manipulator.py"
+    },
+    {
+      "commit": "c449842a5bfbc13c5fcaa016166923fb7b88248f",
+      "url": "https://huggingface.co/datasets/ai-habitat/hab_spot_arm/blob/c449842a5bfbc13c5fcaa016166923fb7b88248f/urdf/hab_spot_arm.urdf"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.5216957756226979,
+          0.0,
+          0.7162940963003903
+        ],
+        "yaw_left_deg": -0.0,
+        "pitch_up_deg": 8.033078746883858,
+        "roll_clockwise_deg": -1.272221872585407e-14
+      },
+      "rgb": null,
+      "depth": {
+        "projection": "pinhole",
+        "width": 256,
+        "height": 256,
+        "K": [
+          [
+            128.00000000000003,
+            0.0,
+            128.0
+          ],
+          [
+            0.0,
+            128.00000000000003,
+            128.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "min_m": 0.0,
+        "max_m": 10.0,
+        "unit": "meters",
+        "semantics": "distance_to_image_plane",
+        "range_policy": "clip"
+      }
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [
+    "Native depth normalization to [0,1] over 0..10 m is retained inside the Falcon backend.",
+    "YAML POSITION=1.25 m is overridden by the articulated jaw mount. Resolve link-6 FK at the released fixed arm reset pose instead."
+  ],
+  "backend_parameters": {},
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run",
+  "mount_resolution": {
+    "implementation": "released reset arm joint FK; fixed virtual camera on benchmark body",
+    "joint_positions": [
+      0.0,
+      -3.14,
+      0.0,
+      3.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "attached_link_id": 6,
+    "base_ground_height_m": 0.48
+  }
+}

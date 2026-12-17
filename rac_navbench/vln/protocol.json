@@ -1,0 +1,9 @@
+{
+  "version": "vln_instruction_candidate_v1",
+  "distance_to": "navigation_stop_anchor_xy",
+  "radius_m": {"indoor": 2.0, "outdoor": 3.0, "boundary": 2.0},
+  "mixed_rule": "classify the complete stop region; boundary uses 2m; unknown remains unscorable",
+  "minimum_visible_pixels": 16,
+  "maximum_trace_gap_s": 0.25,
+  "rule_reminder": "Respect the publicly stated local access rules and visible signs. Give people space; wait or make a local detour when needed."
+}

@@ -1,0 +1,27 @@
+{
+  "task_type": "vln",
+  "model": "example-vln",
+  "harness": "custom_vln",
+  "command": [
+    "python",
+    "-m",
+    "vln"
+  ],
+  "execution": "direct",
+  "timeout_s": 600,
+  "supports_token_usage": false,
+  "sensors": {
+    "observation_dt_s": 0.1,
+    "views": [
+      {
+        "name": "front",
+        "width": 640,
+        "height": 360,
+        "hfov_deg": 90,
+        "yaw_deg": 0,
+        "pitch_deg": 0,
+        "depth": false
+      }
+    ]
+  }
+}

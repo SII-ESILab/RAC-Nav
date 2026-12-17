@@ -1,0 +1,66 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "navid",
+  "profile_id": "navid-released-camera-v1",
+  "task_type": "vln",
+  "checkpoint": "vln/NaVid/.weights/navid-7b-full-224-video-fps-1-grid-2-r2r-rxr-training-split",
+  "source_basis": "official_evaluator",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "vln/NaVid/VLN_CE/habitat_extensions/config/vlnce_task_navid_r2r.yaml",
+      "commit": "ce2f804a43fb23f1d52431ec24be1acf74c3f4f4",
+      "url": "https://github.com/jzhzhang/NaVid-VLN-CE/blob/ce2f804a43fb23f1d52431ec24be1acf74c3f4f4/VLN_CE/habitat_extensions/config/vlnce_task_navid_r2r.yaml"
+    },
+    {
+      "url": "https://github.com/facebookresearch/habitat-lab/blob/v0.1.7/habitat/config/default.py",
+      "tag": "v0.1.7"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.0,
+          0.0,
+          1.25
+        ],
+        "yaw_left_deg": 0.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 640,
+        "height": 480,
+        "K": [
+          [
+            320.00000000000006,
+            0.0,
+            320.0
+          ],
+          [
+            0.0,
+            320.00000000000006,
+            240.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": null
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [
+    "RGB is consumed by the model; auxiliary simulator depth is not sent to this RGB-only model."
+  ],
+  "backend_parameters": {},
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}

@@ -1,0 +1,64 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "janusvln",
+  "profile_id": "janusvln-released-camera-v1",
+  "task_type": "vln",
+  "checkpoint": "vln/JanusVLN/.weights",
+  "source_basis": "official_evaluator",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "vln/JanusVLN/config/vln_r2r.yaml",
+      "commit": "8cfe3129f7af4ca276bd5e38f1fae7e5367a09ec",
+      "url": "https://github.com/MIV-XJTU/JanusVLN/blob/8cfe3129f7af4ca276bd5e38f1fae7e5367a09ec/config/vln_r2r.yaml"
+    },
+    {
+      "url": "https://github.com/facebookresearch/habitat-lab/blob/v0.2.4/habitat-lab/habitat/config/default_structured_configs.py",
+      "tag": "v0.2.4"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.0,
+          0.0,
+          1.25
+        ],
+        "yaw_left_deg": 0.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 640,
+        "height": 480,
+        "K": [
+          [
+            388.1910413097385,
+            0.0,
+            320.0
+          ],
+          [
+            0.0,
+            388.1910413097385,
+            240.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": null
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [],
+  "backend_parameters": {},
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}

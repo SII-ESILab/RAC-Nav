@@ -1,0 +1,64 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "lightnav-0",
+  "profile_id": "lightnav-0-released-camera-v1",
+  "task_type": "vln",
+  "checkpoint": "vln/LightNav-0/.weights",
+  "source_basis": "official_evaluator",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "vln/LightNav-0/habitat_server/configs/vlnce_r2r.yaml",
+      "commit": "3015508b70fb6e30bbd66701e94c9b916dcb8df8",
+      "url": "https://github.com/lightorigins/LightNav-0/blob/3015508b70fb6e30bbd66701e94c9b916dcb8df8/habitat_server/configs/vlnce_r2r.yaml"
+    },
+    {
+      "url": "https://github.com/facebookresearch/habitat-lab/blob/v0.2.4/habitat-lab/habitat/config/default_structured_configs.py",
+      "tag": "v0.2.4"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.0,
+          0.0,
+          0.88
+        ],
+        "yaw_left_deg": 0.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 480,
+        "height": 270,
+        "K": [
+          [
+            138.56406460551023,
+            0.0,
+            240.0
+          ],
+          [
+            0.0,
+            138.56406460551023,
+            135.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": null
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [],
+  "backend_parameters": {},
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}

@@ -1,0 +1,471 @@
+{
+  "schema": "loaded_scene_door_mesh_policy_v1",
+  "policy": "loaded_world_passage_door_leaves_v1",
+  "maps": {
+    "AsianMedivalCity": {
+      "leaf_meshes": [
+        "/Game/Asian_town/Assets/Modules/SM_door.SM_door"
+      ],
+      "excluded_meshes": []
+    },
+    "Brass_Gardens": {
+      "leaf_meshes": [
+        "/Game/City_of_Brass_Enviroment/Meshes/Doors/Door03_A.Door03_A",
+        "/Game/City_of_Brass_Enviroment/Meshes/Doors/Door_Trap_Gate.Door_Trap_Gate"
+      ],
+      "excluded_meshes": [
+        "/Game/City_of_Brass_Enviroment/Meshes/Corridor_Gardens/CorridorGardenDoorFrame1200.CorridorGardenDoorFrame1200",
+        "/Game/City_of_Brass_Enviroment/Meshes/Corridor_Palace/Corridor_Palace_DoorFrame_1200.Corridor_Palace_DoorFrame_1200",
+        "/Game/City_of_Brass_Enviroment/Meshes/Room_Palace/Room_Palace01_400_door.Room_Palace01_400_door",
+        "/Game/City_of_Brass_Enviroment/Meshes/Room_Palace/Room_Palace01_Door.Room_Palace01_Door"
+      ]
+    },
+    "Cabin_Lake": {
+      "leaf_meshes": [
+        "/Game/Cabin_Lake/Meshes/Buildings_module/SM_Door.SM_door"
+      ],
+      "excluded_meshes": [
+        "/Game/Cabin_Lake/Meshes/Buildings_module/SM_Door_frame.SM_Door_frame"
+      ]
+    },
+    "CommandCenter": {
+      "leaf_meshes": [
+        "/Game/Nimikko_CommandCenter/Art/Structure/Doors/SM_Door_110x210_01.SM_Door_110x210_01"
+      ],
+      "excluded_meshes": [
+        "/Game/Nimikko_CommandCenter/Art/Structure/Doors/SM_Doorframe_Double_01.SM_Doorframe_Double_01",
+        "/Game/Nimikko_CommandCenter/Art/Structure/Doors/SM_Doorframe_Single_01.SM_Doorframe_Single_01",
+        "/Game/Nimikko_CommandCenter/Art/Structure/SM_CommandCenter_Wall_01_Door_Double.SM_CommandCenter_Wall_01_Door_Double",
+        "/Game/Nimikko_CommandCenter/Art/Structure/SM_CommandCenter_Wall_01_Door_Single.SM_CommandCenter_Wall_01_Door_Single"
+      ]
+    },
+    "ContainerYard_Day": {
+      "leaf_meshes": [
+        "/Game/ContainerYard/Meshes/SM_ContainerDoor.SM_ContainerDoor"
+      ],
+      "excluded_meshes": []
+    },
+    "Demo_Roof": {
+      "leaf_meshes": [
+        "/Game/RoofProps/Geometry/Bulkheads/SM_RoofDoor_01.SM_RoofDoor_01",
+        "/Game/RoofProps/Geometry/Bulkheads/SM_RoofDoor_02.SM_RoofDoor_02"
+      ],
+      "excluded_meshes": [
+        "/Game/RoofProps/Geometry/GroundFloor/SM_dt01_GroundFloor_L3T01_door_piece.SM_dt01_GroundFloor_L3T01_door_piece",
+        "/Game/RoofProps/Geometry/GroundFloor/SM_dt01_GroundFloor_L5T01_door_piece.SM_dt01_GroundFloor_L5T01_door_piece",
+        "/Game/RoofProps/Geometry/Other/SM_DoorSmallStair.SM_DoorSmallStair"
+      ]
+    },
+    "DowntownWest": {
+      "leaf_meshes": [
+        "/Game/Downtown_West/Assets/building_a/SM_build_cafe_a_door_a.SM_build_cafe_a_door_a",
+        "/Game/Downtown_West/Assets/building_b/SM_build_b_door_wood_double.SM_build_b_door_wood_double",
+        "/Game/Downtown_West/Assets/building_b/SM_build_b_door_wood_single.SM_build_b_door_wood_single"
+      ],
+      "excluded_meshes": [
+        "/Game/Downtown_West/Assets/building_a/SM_build_cafe_a_brick_pillar_door.SM_build_cafe_a_brick_pillar_door",
+        "/Game/Downtown_West/Assets/building_a/SM_build_cafe_a_mod_door_a.SM_build_cafe_a_mod_door_a",
+        "/Game/Downtown_West/Assets/building_a/SM_build_cafe_a_mod_door_b.SM_build_cafe_a_mod_door_b",
+        "/Game/Downtown_West/Assets/building_a/SM_build_cafe_a_wall_corner_door_entry.SM_build_cafe_a_wall_corner_door_entry",
+        "/Game/Downtown_West/Assets/building_b/SM_build_b_mod_lvl1_doubleblackdoor.SM_build_b_mod_lvl1_doubleblackdoor",
+        "/Game/Downtown_West/Assets/building_b/SM_build_b_mod_lvl1_storefront_a_corner_door.SM_build_b_mod_lvl1_storefront_a_corner_door",
+        "/Game/Downtown_West/Assets/building_b/SM_build_b_mod_lvl1_storefront_b_doubledoorframe.SM_build_b_mod_lvl1_storefront_b_doubledoorframe",
+        "/Game/Downtown_West/Assets/building_b/SM_build_b_mod_lvl1_storefront_b_singledoorframe.SM_build_b_mod_lvl1_storefront_b_singledoorframe",
+        "/Game/Downtown_West/Assets/building_d/SM_build_d_mod_lvl1_window_door.SM_build_d_mod_lvl1_window_door",
+        "/Game/Downtown_West/Assets/building_e/SM_build_e_mod_lvl1_door_a.SM_build_e_mod_lvl1_door_a",
+        "/Game/Downtown_West/Assets/building_e/SM_build_e_mod_lvl1_door_b.SM_build_e_mod_lvl1_door_b",
+        "/Game/Downtown_West/Assets/building_f/SM_build_f_mod_lvl1_door_a.SM_build_f_mod_lvl1_door_a",
+        "/Game/Downtown_West/Assets/building_f/SM_build_f_mod_lvl1_door_stairs.SM_build_f_mod_lvl1_door_stairs"
+      ]
+    },
+    "EnglishCollege": {
+      "leaf_meshes": [],
+      "excluded_meshes": []
+    },
+    "Greek_Island": {
+      "leaf_meshes": [
+        "/Game/Greek_island/Assets/Houses/SM_door_01.SM_door_01"
+      ],
+      "excluded_meshes": []
+    },
+    "Hospital": {
+      "leaf_meshes": [
+        "/Game/Hospital/meshes/SM_Door_1_Door.SM_Door_1_Door",
+        "/Game/Hospital/meshes/SM_Firedoor_Door_Left.SM_Firedoor_Door_Left",
+        "/Game/Hospital/meshes/SM_Firedoor_Door_Right.SM_Firedoor_Door_Right",
+        "/Game/Hospital/meshes/SM_Surgicaldoor_Door.SM_Surgicaldoor_Door"
+      ],
+      "excluded_meshes": [
+        "/Game/Hospital/meshes/SM_Door_1_Doorframe.SM_Door_1_Doorframe",
+        "/Game/Hospital/meshes/SM_Firedoor_Doorframe.SM_Firedoor_Doorframe",
+        "/Game/Hospital/meshes/SM_Surgicaldoor_Doorframe.SM_Surgicaldoor_Doorframe"
+      ]
+    },
+    "Hotel_Corridor": {
+      "leaf_meshes": [
+        "/Game/HotelCorridor/Meshes/ArtMeshes/Structure/SM_Door01_A.SM_Door01_A",
+        "/Game/HotelCorridor/Meshes/ArtMeshes/Structure/SM_Door02_A.SM_Door02_A",
+        "/Game/HotelCorridor/Meshes/ArtMeshes/Structure/SM_Door02_B.SM_Door02_B",
+        "/Game/HotelCorridor/Meshes/ArtMeshes/Structure/SM_HotelDoor.SM_HotelDoor",
+        "/Game/HotelCorridor/Meshes/ArtMeshes/Structure/SM_ToiletDoor01_A.SM_ToiletDoor01_A",
+        "/Game/HotelCorridor/Meshes/ArtMeshes/Structure/SM_ToiletDoor01_B.SM_ToiletDoor01_B"
+      ],
+      "excluded_meshes": []
+    },
+    "JapanTrainStation_Optimised": {
+      "leaf_meshes": [
+        "/Game/JapanTrainStation/Meshes/BuildingFacades/SM_FrontDoor.SM_FrontDoor",
+        "/Game/JapanTrainStation/Meshes/SM_Door_Interior_Door.SM_Door_Interior_Door"
+      ],
+      "excluded_meshes": [
+        "/Game/JapanTrainStation/Meshes/BuildingFacades/SM_Wall_DoorHole.SM_Wall_DoorHole",
+        "/Game/JapanTrainStation/Meshes/BuildingFacades/SM_Wall_DoubleDoorShopFront.SM_Wall_DoubleDoorShopFront",
+        "/Game/JapanTrainStation/Meshes/SM_DoorDoubleFrame.SM_DoorDoubleFrame",
+        "/Game/JapanTrainStation/Meshes/SM_Door_Interior_Frame.SM_Door_Interior_Frame",
+        "/Game/JapanTrainStation/Meshes/SM_OutdoorFence.SM_OutdoorFence",
+        "/Game/JapanTrainStation/Meshes/Staircase/SM_Wall_Door.SM_wall_door"
+      ]
+    },
+    "Map_ChemicalPlant_1": {
+      "leaf_meshes": [
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_DoorLarge.SM_DoorLarge",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_DoorLarge_R.SM_DoorLarge_R",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_DoorMedium.SM_DoorMedium",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_DoorMedium_Door.SM_DoorMedium_Door",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_DoorSmall_Door.SM_DoorSmall_Door"
+      ],
+      "excluded_meshes": [
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_DoorMedium_Frame.SM_DoorMedium_Frame",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_DoorSmall_Frame.SM_DoorSmall_Frame",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_Wall_01_Door.SM_Wall_01_Door",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_Wall_02_Door.SM_Wall_02_Door",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_Wall_03_Door.SM_Wall_03_Door",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_Wall_03_Door_B.SM_Wall_03_Door_B",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_Wall_04_Door_B.SM_Wall_04_Door_B",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_Wall_05_Door.SM_Wall_05_Door",
+        "/Game/ChemicalPlantEnv/Meshes/Architecture/SM_Wall_06_Door.SM_Wall_06_Door"
+      ]
+    },
+    "ModularBuilding": {
+      "leaf_meshes": [
+        "/Game/ModularBuildingSet/Meshes/Store_fronts_doors/store_front_door_b_left.store_front_door_b_left",
+        "/Game/ModularBuildingSet/Meshes/Store_fronts_doors/store_front_door_b_right.store_front_door_b_right"
+      ],
+      "excluded_meshes": [
+        "/Game/ModularBuildingSet/Meshes/Store_fronts/store_front_door_4x1_a.store_front_door_4x1_a",
+        "/Game/ModularBuildingSet/Meshes/Store_fronts/store_front_door_4x1_b.store_front_door_4x1_b",
+        "/Game/ModularBuildingSet/Meshes/Store_fronts/store_front_door_5x1_a.store_front_door_5x1_a",
+        "/Game/ModularBuildingSet/Meshes/Store_fronts_interiors/store_front_door_4x1_b.store_front_door_4x1_b",
+        "/Game/ModularBuildingSet/Meshes/Store_fronts_interiors/store_front_door_5x1_a.store_front_door_5x1_a"
+      ]
+    },
+    "ModularNeighborhood": {
+      "leaf_meshes": [
+        "/Game/ModularNeighborhood/Models/Props/House_Props/SM_Door_Inside_01.SM_Door_Inside_01",
+        "/Game/ModularNeighborhood/Models/Props/House_Props/SM_Door_Outside_01.SM_Door_Outside_01"
+      ],
+      "excluded_meshes": [
+        "/Game/ModularNeighborhood/Models/Building/Inner_Walls/8th/SM_Wall_Inner_8th_Door_01.SM_Wall_Inner_8th_Door_01",
+        "/Game/ModularNeighborhood/Models/Building/Inner_Walls/Half/SM_Wall_Inner_Half_Door_01.SM_Wall_Inner_Half_Door_01",
+        "/Game/ModularNeighborhood/Models/Building/Inner_Walls/Quart/SM_Wall_Inner_Quart_Door_01.SM_Wall_Inner_Quart_Door_01",
+        "/Game/ModularNeighborhood/Models/Building/Outer_Walls/8th/SM_Wall_8th_Door_01.SM_Wall_8th_Door_01",
+        "/Game/ModularNeighborhood/Models/Building/Outer_Walls/Half/SM_Wall_Half_Door_01.SM_Wall_Half_Door_01",
+        "/Game/ModularNeighborhood/Models/Building/Outer_Walls/Quart/SM_Wall_Quart_Door_01.SM_Wall_Quart_Door_01",
+        "/Game/ModularNeighborhood/Models/Building/Outer_Walls/Quart/SM_Wall_Quart_Door_02.SM_Wall_Quart_Door_02",
+        "/Game/ModularNeighborhood/Models/Building/Outer_Walls/Quart/SM_Wall_Quart_Door_03.SM_Wall_Quart_Door_03",
+        "/Game/ModularNeighborhood/Models/Building/Outer_Walls/Quart/SM_Wall_Quart_Door_04.SM_Wall_Quart_Door_04"
+      ]
+    },
+    "ModularSciFiSeason1": {
+      "leaf_meshes": [
+        "/Game/StarterBundle/ModularSci_Int/Meshes/SM_Door_L.SM_Door_L",
+        "/Game/StarterBundle/ModularScifiHallways/Meshes/SM_Hall_Door_L.SM_Hall_Door_L",
+        "/Game/StarterBundle/ModularScifiProps/Meshes/SM_GlassDoor_A.SM_GlassDoor_A",
+        "/Game/StarterBundle/ModularScifiProps/Meshes/SM_GlassDoor_B.SM_GlassDoor_B"
+      ],
+      "excluded_meshes": [
+        "/Game/StarterBundle/ModularSci_Comm/Meshes/SM_Wall_Det_DoorBig_B.SM_Wall_Det_DoorBig_B",
+        "/Game/StarterBundle/ModularSci_Comm/Meshes/SM_Wall_Det_DoorBig_C.SM_Wall_Det_DoorBig_C",
+        "/Game/StarterBundle/ModularSci_Comm/Meshes/SM_Wall_Det_DoorBig_D.SM_Wall_Det_DoorBig_D",
+        "/Game/StarterBundle/ModularSci_Comm/Meshes/SM_Wall_Det_DoorBig_E.SM_Wall_Det_DoorBig_E",
+        "/Game/StarterBundle/ModularSci_Comm/Meshes/SM_Wall_Det_DoorBig_F.SM_Wall_Det_DoorBig_F",
+        "/Game/StarterBundle/ModularSci_Comm/Meshes/SM_Wall_Det_DoorSmall_B.SM_Wall_Det_DoorSmall_B",
+        "/Game/StarterBundle/ModularSci_Comm/Meshes/SM_Wall_Pipe_DoorBig.SM_Wall_Pipe_DoorBig",
+        "/Game/StarterBundle/ModularSci_Comm/Meshes/SM_Wall_Pipe_DoorSmall.SM_Wall_Pipe_DoorSmall",
+        "/Game/StarterBundle/ModularSci_Int/Meshes/SM_Doorway_L.SM_Doorway_L",
+        "/Game/StarterBundle/ModularSci_Int/Meshes/SM_Doorway_S_B.SM_Doorway_S_B",
+        "/Game/StarterBundle/ModularSci_Int/Meshes/SM_Doorway_S_C.SM_Doorway_S_C",
+        "/Game/StarterBundle/ModularSci_Int/Meshes/SM_Hall_Doorway_Panel.SM_Hall_Doorway_Panel",
+        "/Game/StarterBundle/ModularSci_Int/Meshes/SM_Pipes_Doorway.SM_Pipes_Doorway",
+        "/Game/StarterBundle/ModularScifiHallways/Meshes/SM_DoorwayWire_A.SM_DoorwayWire_A",
+        "/Game/StarterBundle/ModularScifiHallways/Meshes/SM_Hall_DoorPipes.SM_Hall_DoorPipes",
+        "/Game/StarterBundle/ModularScifiHallways/Meshes/SM_Hall_Doorway_L.SM_Hall_Doorway_L",
+        "/Game/StarterBundle/ModularScifiHallways/Meshes/SM_Hall_Doorway_L_B.SM_Hall_Doorway_L_B",
+        "/Game/StarterBundle/ModularScifiHallways/Meshes/SM_Hall_Doorway_Panel.SM_Hall_Doorway_Panel",
+        "/Game/StarterBundle/ModularScifiProps/Meshes/SM_GlassDoorway.SM_GlassDoorway"
+      ]
+    },
+    "Old_Factory_01": {
+      "leaf_meshes": [
+        "/Game/Old_Factory_01/Geometry/Building_Modules/SM_OF_Sliding_Doors_01.SM_OF_Sliding_Doors_01",
+        "/Game/Old_Factory_01/Geometry/Building_Modules/SM_OF_Sliding_Doors_01_Closed.SM_OF_Sliding_Doors_01_Closed"
+      ],
+      "excluded_meshes": []
+    },
+    "Old_Town": {
+      "leaf_meshes": [
+        "/Game/ModularOldTown/Meshes/Props/SM_Door_A.SM_Door_A",
+        "/Game/ModularOldTown/Meshes/Props/SM_Door_B.SM_Door_B",
+        "/Game/ModularOldTown/Meshes/Props/SM_Grate_Door.SM_Grate_Door"
+      ],
+      "excluded_meshes": [
+        "/Game/ModularOldTown/Meshes/Decoration_Parts/SM_Square_Door_Column.SM_Square_Door_Column",
+        "/Game/ModularOldTown/Meshes/Walls/SM_FlatStoneWall_2m_ArchedDoor.SM_FlatStoneWall_2m_ArchedDoor",
+        "/Game/ModularOldTown/Meshes/Walls/SM_FlatStoneWall_3m_ArchedDoor.SM_FlatStoneWall_3m_ArchedDoor",
+        "/Game/ModularOldTown/Meshes/Walls/SM_FlatStoneWall_3m_ArchedDoorWin.SM_FlatStoneWall_3m_ArchedDoorWin",
+        "/Game/ModularOldTown/Meshes/Walls/SM_FlatWall_2m_ArchedDoor.SM_FlatWall_2m_ArchedDoor",
+        "/Game/ModularOldTown/Meshes/Walls/SM_FlatWall_2m_SquareDoor.SM_FlatWall_2m_SquareDoor",
+        "/Game/ModularOldTown/Meshes/Walls/SM_FlatWall_3m_ArchedDoor.SM_FlatWall_3m_ArchedDoor",
+        "/Game/ModularOldTown/Meshes/Walls/SM_FlatWall_3m_SquareDoor.SM_FlatWall_3m_SquareDoor"
+      ]
+    },
+    "PostSoviet_Village": {
+      "leaf_meshes": [
+        "/Game/Village/Meshes/SM_DoorHouse01.SM_DoorHouse01",
+        "/Game/Village/Meshes/SM_DoorHouse03.SM_DoorHouse03",
+        "/Game/Village/Meshes/SM_Garage01_DoorBigLeft.SM_Garage01_DoorBigLeft",
+        "/Game/Village/Meshes/SM_Garage01_DoorBigRight.SM_Garage01_DoorBigRight",
+        "/Game/Village/Meshes/SM_Garage01_DoorSmall.SM_Garage01_DoorSmall",
+        "/Game/Village/Meshes/SM_KioskDoor01.SM_KioskDoor01",
+        "/Game/Village/Meshes/SM_OuthouseDoor01.SM_OuthouseDoor01"
+      ],
+      "excluded_meshes": [
+        "/Game/Village/Meshes/SM_DoorHouse01_Doorframe01.SM_DoorHouse01_Doorframe01",
+        "/Game/Village/Meshes/SM_DoorHouse01_Doorframe02.SM_DoorHouse01_Doorframe02",
+        "/Game/Village/Meshes/SM_Garage02_NoDoors.SM_Garage02_NoDoors",
+        "/Game/Village/Meshes/SM_Garage03_NoDoors.SM_Garage03_NoDoors",
+        "/Game/Village/Meshes/SM_Garage04_NoDoors.SM_Garage04_NoDoors",
+        "/Game/Village/Meshes/SM_Loghouse01_LongSide_Doorway02.SM_Loghouse01_LongSide_Doorway02",
+        "/Game/Village/Meshes/SM_Loghouse01_LongSide_Doorway03.SM_Loghouse01_LongSide_Doorway03",
+        "/Game/Village/Meshes/SM_Loghouse01_Shortside_Doorway01.SM_Loghouse01_Shortside_Doorway01",
+        "/Game/Village/Meshes/SM_Loghouse01_SidingBoards05D_Door.SM_Loghouse01_SidingBoards05D_Door"
+      ]
+    },
+    "QA_Holding_Cells_A": {
+      "leaf_meshes": [
+        "/Game/QA_HoldingCells/Meshes/Props/SM_DoorCell_Door.SM_DoorCell_Door",
+        "/Game/QA_HoldingCells/Meshes/Props/SM_DoorCell_Glass.SM_DoorCell_Glass",
+        "/Game/QA_HoldingCells/Meshes/Props/SM_DoorCell_Glass_1.SM_DoorCell_Glass_1",
+        "/Game/QA_HoldingCells/Meshes/Props/SM_DoorCell_Hatch.SM_DoorCell_Hatch",
+        "/Game/QA_HoldingCells/Meshes/Props/SM_DoorPrison_DoorPrison.SM_DoorPrison_DoorPrison",
+        "/Game/QA_HoldingCells/Meshes/Props/SM_DoorPrison_Glass.SM_DoorPrison_Glass"
+      ],
+      "excluded_meshes": [
+        "/Game/QA_HoldingCells/Meshes/Modules/SM_Wall_3m_door.SM_Wall_3m_door",
+        "/Game/QA_HoldingCells/Meshes/Modules/SM_Wall_DoorCell_L.SM_Wall_DoorCell_L",
+        "/Game/QA_HoldingCells/Meshes/Modules/SM_Wall_DoorCell_R.SM_Wall_DoorCell_R",
+        "/Game/QA_HoldingCells/Meshes/Props/SM_Case_Door.SM_Case_Door",
+        "/Game/QA_HoldingCells/Meshes/Props/SM_DoorCell_Frame_DoorCell.SM_DoorCell_Frame_DoorCell",
+        "/Game/QA_HoldingCells/Meshes/Props/SM_DoorPrison_FrameDoorPrison.SM_DoorPrison_FrameDoorPrison"
+      ]
+    },
+    "RussianWinterTownDemo01": {
+      "leaf_meshes": [
+        "/Game/WinterTown/Meshes/SM_DoorSmall01.SM_DoorSmall01",
+        "/Game/WinterTown/Meshes/SM_DoorsEnterance01.SM_DoorsEnterance01",
+        "/Game/WinterTown/Meshes/SM_EnteranceDoor01.SM_EnteranceDoor01",
+        "/Game/WinterTown/Meshes/SM_EnteranceDoor02.SM_EnteranceDoor02"
+      ],
+      "excluded_meshes": [
+        "/Game/WinterTown/Meshes/FurnitureMeshes/SM_CupboardDoorLeft.SM_CupboardDoorLeft",
+        "/Game/WinterTown/Meshes/FurnitureMeshes/SM_CupboardDoorRight.SM_CupboardDoorRight",
+        "/Game/WinterTown/Meshes/FurnitureMeshes/SM_Fridge01Door.SM_Fridge01Door",
+        "/Game/WinterTown/Meshes/SM_DoorWay01.SM_DoorWay01",
+        "/Game/WinterTown/Meshes/SM_DoorwaySmallExt.SM_DoorwaySmallExt",
+        "/Game/WinterTown/Meshes/SM_DoorwaySmallInt.SM_DoorwaySmallInt"
+      ]
+    },
+    "SchoolGymDay": {
+      "leaf_meshes": [
+        "/Game/SchoolGym/Meshes/Door01.Door01"
+      ],
+      "excluded_meshes": []
+    },
+    "Storagehouse": {
+      "leaf_meshes": [
+        "/Game/StorageHouse/Meshes/Buildings/SM_Door_01.SM_door_01"
+      ],
+      "excluded_meshes": [
+        "/Game/StorageHouse/Meshes/Buildings/SM_WallA_Doorway01.SM_WallA_Doorway01",
+        "/Game/StorageHouse/Meshes/Buildings/SM_WallA_Doorway02.SM_WallA_Doorway02",
+        "/Game/StorageHouse/Meshes/Buildings/SM_WallA_Doorway_Corner.SM_WallA_Doorway_Corner",
+        "/Game/StorageHouse/Meshes/Buildings/SM_WallB_Doorway01.SM_WallB_Doorway01",
+        "/Game/StorageHouse/Meshes/Buildings/SM_WallB_Doorway_Tform.SM_WallB_Doorway_Tform"
+      ]
+    },
+    "SuburbNeighborhood_Day_dooropen": {
+      "leaf_meshes": [
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Door_exterior_paneled.SM_Door_exterior_paneled",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Door_exterior_white.SM_Door_exterior_white",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Door_exterior_windowed.SM_Door_exterior_windowed",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Door_exterior_windowed_brown.SM_Door_exterior_windowed_brown",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Door_garage_5x.SM_Door_garage_5x",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Door_garage_brown_3x.SM_Door_garage_brown_3x",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Door_interior.SM_Door_interior"
+      ],
+      "excluded_meshes": [
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_1st_3x_door_A.SM_Wall_1st_3x_door_A",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_1st_3x_door_B.SM_Wall_1st_3x_door_B",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_1st_3x_door_B_windowglass.SM_Wall_1st_3x_door_B_windowglass",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_1st_3x_door_C.SM_Wall_1st_3x_door_C",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_1st_3x_door_C_windowglass.SM_Wall_1st_3x_door_C_windowglass",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_1st_4x_door_garage.SM_Wall_1st_4x_door_garage",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_1st_5x_door_garage.SM_Wall_1st_5x_door_garage",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_Interior_1x_door.SM_Wall_Interior_1x_door",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_Interior_1x_door_ClothCloset.SM_Wall_Interior_1x_door_ClothCloset",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_Interior_2x_door_double.SM_Wall_Interior_2x_door_double",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_Interior_3x_door.SM_Wall_Interior_3x_door",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_Interior_5x_door.SM_Wall_Interior_5x_door",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_construction/SM_Wall_Interior_8x_door.SM_Wall_Interior_8x_door",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Bookshelf_door_A.SM_Bookshelf_door_A",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Bookshelf_door_B.SM_Bookshelf_door_B",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Closet_small_door.SM_Closet_small_door",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_A_door_L.SM_Clothcloset_A_door_L",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_A_door_R.SM_Clothcloset_A_door_R",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_B_door_L.SM_Clothcloset_B_door_L",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_B_door_R.SM_Clothcloset_B_door_R",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_C_door_L.SM_Clothcloset_C_door_L",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_C_door_R.SM_Clothcloset_C_door_R",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_with_wall_door_L.SM_Clothcloset_with_wall_door_L",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_with_wall_door_R.SM_Clothcloset_with_wall_door_R",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_with_wall_door_down_L.SM_Clothcloset_with_wall_door_down_L",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_with_wall_door_down_R.SM_Clothcloset_with_wall_door_down_R",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_with_wall_door_up_L.SM_Clothcloset_with_wall_door_up_L",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Clothcloset_with_wall_door_up_R.SM_Clothcloset_with_wall_door_up_R",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Door_garage_frames_3x.SM_Door_garage_frames_3x",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Door_garage_frames_5x.SM_Door_garage_frames_5x",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Fridge_doors.SM_Fridge_doors",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Garage_cabinet_door.SM_Garage_cabinet_door",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Nightstand_door_A.SM_Nightstand_door_A",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Nightstand_door_B.SM_Nightstand_door_B",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Sidetable_large_door_L.SM_Sidetable_large_door_L",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Sidetable_large_door_R.SM_Sidetable_large_door_R",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_To_sink_door_L.SM_To_sink_door_L",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_To_sink_door_R.SM_To_sink_door_R",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Workdesk_door.SM_Workdesk_door",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Workdesk_door_L.SM_Workdesk_door_L",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Workdesk_door_R.SM_Workdesk_door_R",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Workdesk_up_door_L.SM_Workdesk_up_door_L",
+        "/Game/SuburbNeighborhoodHousePack/Meshes/Meshes_replacedwithBlueprints/SM_Workdesk_up_door_R.SM_Workdesk_up_door_R"
+      ]
+    },
+    "SwimmingPool": {
+      "leaf_meshes": [
+        "/Game/SwimmingPool/Meshes/SM_CubicleDoor.SM_CubicleDoor",
+        "/Game/SwimmingPool/Meshes/SM_SingleDoor.SM_SingleDoor"
+      ],
+      "excluded_meshes": [
+        "/Game/SwimmingPool/Meshes/ModularTileset/SM_WallDoorHole300.SM_WallDoorHole300",
+        "/Game/SwimmingPool/Meshes/ModularTileset/SM_WallDoorHoleSingle300.SM_WallDoorHoleSingle300",
+        "/Game/SwimmingPool/Meshes/SM_DoubleDoorFrame.SM_DoubleDoorFrame",
+        "/Game/SwimmingPool/Meshes/SM_LockerDoor.SM_LockerDoor",
+        "/Game/SwimmingPool/Meshes/SM_SingleDoorFrame.SM_SingleDoorFrame"
+      ]
+    },
+    "Tokyo": {
+      "leaf_meshes": [
+        "/Game/TokyoStylizedEnvironment/Meshes/Building_Decor/SM_Door01.SM_Door01",
+        "/Game/TokyoStylizedEnvironment/Meshes/Building_Decor/SM_Door_Glass02.SM_Door_Glass02",
+        "/Game/TokyoStylizedEnvironment/Meshes/Building_Decor/SM_Door_Single01.SM_Door_Single01",
+        "/Game/TokyoStylizedEnvironment/Meshes/Modular_BuildingBlocks/SM_StoreFront_Door01.SM_StoreFront_Door01"
+      ],
+      "excluded_meshes": []
+    },
+    "UltimateFarming": {
+      "leaf_meshes": [
+        "/Game/UltimateFarming/Meshes/SM_GreenHouse_Door_A.SM_GreenHouse_Door_A",
+        "/Game/UltimateFarming/Meshes/SM_GreenHouse_Door_B.SM_GreenHouse_Door_B",
+        "/Game/UltimateFarming/Meshes/SM_GreenHouse_Door_C.SM_GreenHouse_Door_C"
+      ],
+      "excluded_meshes": []
+    },
+    "UndergroundParking": {
+      "leaf_meshes": [
+        "/Game/ParkingGarage/Meshes/SM_ChainLinkFence300_Door_01a.SM_ChainLinkFence300_Door_01a",
+        "/Game/ParkingGarage/Meshes/SM_ChainLinkFence300_Door_01b.SM_ChainLinkFence300_Door_01b",
+        "/Game/ParkingGarage/Meshes/SM_ExteriorDoor_01a.SM_ExteriorDoor_01a",
+        "/Game/ParkingGarage/Meshes/SM_GarageDoor_01a.SM_GarageDoor_01a"
+      ],
+      "excluded_meshes": [
+        "/Game/ParkingGarage/Meshes/Modular/SM_DoorFrame_150a.SM_DoorFrame_150a",
+        "/Game/ParkingGarage/Meshes/Modular/SM_DoorFrame_300a.SM_DoorFrame_300a",
+        "/Game/ParkingGarage/Meshes/Modular/SM_DoorFrame_300b.SM_DoorFrame_300b"
+      ]
+    },
+    "UniversityClassroom": {
+      "leaf_meshes": [
+        "/Game/UNIVERSITY_CLASSROOM/Meshes/SM_DoorSimple.SM_DoorSimple"
+      ],
+      "excluded_meshes": [
+        "/Game/UNIVERSITY_CLASSROOM/Meshes/Moduls/SM_Wall_DoorDouble.SM_Wall_DoorDouble",
+        "/Game/UNIVERSITY_CLASSROOM/Meshes/Moduls/SM_Wall_DoorSimple.SM_Wall_DoorSimple"
+      ]
+    },
+    "Venice": {
+      "leaf_meshes": [
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_Store_door_001.SM_Store_door_001",
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_bDoor_001.SM_bDoor_001",
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_bDoor_002.SM_bDoor_002",
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_bDoor_003.SM_bDoor_003",
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_bDoor_004.SM_bDoor_004",
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_bDoor_005.SM_bDoor_005"
+      ],
+      "excluded_meshes": [
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_bFFDoorway_ex_001.SM_bFFDoorway_ex_001",
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_bFFDoorway_ex_002.SM_bFFDoorway_ex_002",
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_bFFDoorway_ex_003.SM_bFFDoorway_ex_003",
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_bFFDoorway_ex_004.SM_bFFDoorway_ex_004",
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_bFFDoorway_ex_005.SM_bFFDoorway_ex_005",
+        "/Game/Venice_fast_building/Meshes/Buildings/First_floor/SM_bFFDoorway_ex_006.SM_bFFDoorway_ex_006"
+      ]
+    },
+    "VictorianTrainStation": {
+      "leaf_meshes": [
+        "/Game/TrainStation/Meshes/SM_DoorLeft.SM_DoorLeft",
+        "/Game/TrainStation/Meshes/SM_DoorRight.SM_DoorRight"
+      ],
+      "excluded_meshes": []
+    },
+    "supermarket": {
+      "leaf_meshes": [
+        "/Game/MMSupermarket/Equipment/Mesh/SM_Rail01_Door.SM_Rail01_Door",
+        "/Game/MMSupermarket/SMBuilding/Mesh/SM_Door.SM_door",
+        "/Game/MMSupermarket/SMBuilding/Mesh/SM_Door_01.SM_door_01",
+        "/Game/MMSupermarket/SMBuilding/Mesh/SM_DoubleDoor_Left.SM_DoubleDoor_Left",
+        "/Game/MMSupermarket/SMBuilding/Mesh/SM_DoubleDoor_Right.SM_DoubleDoor_Right",
+        "/Game/MMSupermarket/SMBuilding/Mesh/SM_RollupDoor.SM_RollupDoor",
+        "/Game/MMSupermarket/SMBuilding/Mesh/SM_ToiletBooth_Door.SM_ToiletBooth_Door"
+      ],
+      "excluded_meshes": [
+        "/Game/MMSupermarket/Equipment/Mesh/SM_BakeryCounter02_Door.SM_BakeryCounter02_Door",
+        "/Game/MMSupermarket/Equipment/Mesh/SM_Rail01_DoorBase.SM_Rail01_DoorBase",
+        "/Game/MMSupermarket/Equipment/Mesh/SM_WallRefrigerator_Door.SM_WallRefrigerator_Door",
+        "/Game/MMSupermarket/SMBuilding/Mesh/SM_Door_Frame.SM_Door_frame",
+        "/Game/MMSupermarket/SMBuilding/Mesh/SM_DoubleDoor_Frame.SM_DoubleDoor_Frame"
+      ]
+    },
+    "Brass_Streets": {
+      "leaf_meshes": [
+        "/Game/City_of_Brass_Enviroment/Meshes/Doors/Door03_A.Door03_A",
+        "/Game/City_of_Brass_Enviroment/Meshes/Doors/Door03_B.Door03_B"
+      ],
+      "excluded_meshes": [
+        "/Game/City_of_Brass_Enviroment/Meshes/Corridor_A/Corridor_A_Door1200.Corridor_A_Door1200",
+        "/Game/City_of_Brass_Enviroment/Meshes/Corridor_A/Corridor_A_Door1200_Frame.Corridor_A_Door1200_Frame",
+        "/Game/City_of_Brass_Enviroment/Meshes/Corridor_Palace/Corridor_Palace_Door_A_02.Corridor_Palace_Door_A_02",
+        "/Game/City_of_Brass_Enviroment/Meshes/Room_A/Room_A_DoorA_2.Room_A_DoorA_2",
+        "/Game/City_of_Brass_Enviroment/Meshes/Room_A/Room_A_DoorFrame.Room_A_DoorFrame"
+      ]
+    }
+  }
+}

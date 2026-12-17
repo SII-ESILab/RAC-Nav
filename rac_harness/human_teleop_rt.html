@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RAC-Nav Teleoperation</title>
+<style>
+:root {
+  color-scheme: dark;
+  --font-text: "Geist", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --glass: rgba(21, 18, 35, .62); --glass-2: rgba(25, 21, 40, .82);
+  --edge: rgba(255, 255, 255, .12); --edge-2: rgba(255, 255, 255, .22);
+  --tx: #F2F3F8; --tx-2: #BAC0CF; --tx-3: #8C93A6;
+  --teal: #5EEAD4; --amber: #F2B57A; --gold: #FBBF24; --red: #FF7A66;
+  --bg: #17132A;
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; background: #11101b; }
+body { margin: 0; min-height: 100svh; padding: clamp(12px, 2.5vw, 36px);
+  background: radial-gradient(ellipse at 28% 0%, #211e34, transparent 65%); color: var(--tx);
+  font: 400 15px/1.5 var(--font-text); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid #22D3EE; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.glass { background: var(--glass); border: 1px solid var(--edge);
+  box-shadow: 0 18px 44px -26px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .06); }
+
+/* ------------------------------------------------ camera and sidebar */
+.console { width: min(100%, 1240px); margin: 0 auto; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 248px; gap: 18px; align-items: start; }
+.side { display: grid; gap: 14px; max-height: min(70svh, 650px); overflow: auto; }
+#stage { position: relative; width: 100%; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 20px; background: #0e0c18; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; transition: opacity .6s ease; }
+body.live #view { opacity: 1; }
+#stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0 rgba(255, 122, 102, 0); transition: box-shadow .15s ease; }
+body.contact #stage::after { box-shadow: inset 0 0 0 3px rgba(255, 122, 102, .9), inset 0 0 120px 10px rgba(255, 90, 70, .45); }
+.bump { position: absolute; z-index: 2; left: 50%; top: 12px; transform: translate(-50%, -6px); padding: 8px 16px; border-radius: 999px; background: rgba(255, 102, 82, .92); color: #fff;
+  font: 600 .92rem/1 var(--font-text); letter-spacing: .02em; opacity: 0; transition: opacity .15s ease, transform .15s ease; pointer-events: none; }
+body.contact .bump { opacity: 1; transform: translate(-50%, 0); }
+
+/* ------------------------------------------------ top bar */
+.tb { min-height: 62px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 14px 8px 18px; margin-bottom: 18px; border-radius: 17px; color: var(--tx); }
+.tb-word { flex: none; font: 600 1.18rem/1 var(--font-text); letter-spacing: -.03em; }
+.tb-word i { font-style: normal; color: var(--teal); }
+.tb-goal { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 42px; padding: 0 17px 0 12px; border-radius: 14px; border: 1px solid rgba(94, 234, 212, .5); background: rgba(94, 234, 212, .1);
+  color: #E9FFFA; font: 600 1rem/1 var(--font-text); box-shadow: 0 0 0 4px rgba(94, 234, 212, .07), 0 0 26px -8px rgba(94, 234, 212, .65); white-space: nowrap; }
+.tb-goal svg { width: 22px; height: 22px; color: var(--teal); flex: none; }
+.tb-goal .arrow { transition: transform .12s linear; }
+.tb-goal b { font: 600 1.06rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.tb-goal small { color: var(--tx-2); font: 500 .82rem/1 var(--font-text); }
+.tb-mid { display: flex; flex: 1; justify-content: center; align-items: center; gap: 14px; font: 500 .9rem/1 var(--font-text); color: var(--tx-2); white-space: nowrap; }
+.q { display: flex; align-items: center; gap: 8px; }
+.q b { font: 500 .8rem/1 var(--font-mono); color: var(--tx); font-variant-numeric: tabular-nums; }
+.q.cur { color: var(--tx); }
+.q.cur::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 2px var(--teal); animation: now 1.6s ease-in-out infinite; }
+@keyframes now { 50% { box-shadow: inset 0 0 0 2px var(--teal), 0 0 0 4px rgba(94, 234, 212, .18); } }
+.q .track { width: 30px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.q .track i { display: block; height: 100%; width: 0; background: var(--teal); transition: width .4s ease; }
+.tb-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.clock { display: inline-flex; align-items: baseline; gap: 6px; height: 42px; padding: 0 14px; border-radius: 14px; background: rgba(255, 255, 255, .055); border: 1px solid var(--edge); align-items: center; }
+.clock b { font: 600 1.06rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.clock.low b { color: var(--amber); }
+.tb-btn { height: 42px; padding: 0 15px; border-radius: 14px; border: 1px solid var(--edge-2); color: var(--tx-2); font: 500 .9rem/1 var(--font-text); white-space: nowrap; transition: background-color .2s ease, color .2s ease; }
+.tb-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .08); color: var(--tx); }
+.tb-btn:disabled { opacity: .45; cursor: default; }
+.conn { width: 9px; height: 9px; border-radius: 50%; background: var(--red); margin: 0 6px; flex: none; }
+.conn.on { background: var(--teal); box-shadow: 0 0 10px rgba(94, 234, 212, .8); }
+
+/* ------------------------------------------------ the instruction (VLN) */
+.brief { padding: 14px 16px; border-radius: 16px; }
+.brief p { margin: 0; font: 500 .92rem/1.55 var(--font-text); text-wrap: pretty; }
+
+/* ------------------------------------------------ drive readout, bottom left */
+.drive { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; }
+.drive.off, .map.off, .card.off { display: none; }
+.spd { min-width: 98px; }
+.spd b { display: block; font: 600 2.1rem/1 var(--font-mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.spd span { display: block; margin-top: 6px; font: 500 .7rem/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tx-3); }
+.meters { display: grid; gap: 9px; }
+.meter { position: relative; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.meter i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 5px; background: linear-gradient(90deg, #5EEAD4, #F2B57A); }
+.meter.turn::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: rgba(255, 255, 255, .35); }
+.meter.turn i { background: var(--teal); }
+.keys { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 29px); grid-auto-rows: 29px; justify-content: center; gap: 4px; }
+.kc { display: grid; place-items: center; border-radius: 9px; border: 1px solid var(--edge); background: rgba(255, 255, 255, .04); color: var(--tx-3); font: 600 .8rem/1 var(--font-mono); transition: background-color .08s, color .08s, border-color .08s; }
+.kc:empty { visibility: hidden; }
+.kc.on { background: var(--teal); border-color: var(--teal); color: #10131A; box-shadow: 0 0 16px -4px rgba(94, 234, 212, .8); }
+.kc.wide { grid-column: span 3; }
+
+/* ------------------------------------------------ minimap, bottom right */
+.map { position: relative; padding: 8px; border-radius: 16px; }
+.map canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; }
+.map .scale { position: absolute; left: 22px; bottom: 20px; font: 500 .68rem/1 var(--font-mono); letter-spacing: .06em; color: var(--tx-3); }
+.fps { position: absolute; bottom: 10px; right: 10px; padding: 4px 6px; border-radius: 5px; background: #151424c9; font: 500 .68rem/1 var(--font-mono); color: var(--tx-2); pointer-events: none; }
+
+/* ------------------------------------------------ full-screen cover: idle and loading */
+.cover { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: clamp(12px, 2vw, 24px); overflow: auto;
+  background: radial-gradient(90% 70% at 70% 0%, rgba(242, 149, 94, .2), transparent 60%), radial-gradient(80% 60% at 10% 100%, rgba(94, 234, 212, .1), transparent 60%), #17132A;
+  transition: opacity .9s ease, visibility 0s linear .9s; }
+.cover.off { opacity: 0; visibility: hidden; }
+.cover-in { width: min(420px, 100%); }
+.k { margin: 0; font: 500 .74rem/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+.cover h1 { margin: 14px 0 0; font: 600 1.7rem/1.2 var(--font-text); letter-spacing: -.035em; }
+.cover .s { margin: 8px 0 0; color: var(--tx-2); font-size: .98rem; min-height: 1.5em; }
+.load-bar { position: relative; height: 4px; margin-top: 24px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.load-bar i { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #5EEAD4, #F2B57A); transition: transform .6s ease; }
+.load-n { display: flex; justify-content: space-between; margin: 10px 0 0; font: 500 .74rem/1 var(--font-mono); letter-spacing: .08em; color: var(--tx-3); }
+.steps { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 9px; }
+.steps li { display: flex; align-items: center; gap: 12px; color: var(--tx-3); font-size: .95rem; transition: color .3s ease; }
+.steps li i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25); flex: none; }
+.steps li small { margin-left: auto; font: 500 .74rem/1 var(--font-mono); color: var(--tx-3); }
+.steps li.done { color: var(--tx-2); } .steps li.done i { background: var(--teal); box-shadow: none; }
+.steps li.now { color: var(--tx); } .steps li.now i { animation: now 1.6s ease-in-out infinite; box-shadow: inset 0 0 0 2px var(--teal); }
+.cover .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.err { color: #FFB4A8; }
+
+/* ------------------------------------------------ cards: ready and ended */
+.card { margin-top: 14px; padding: 16px 18px; border-radius: 16px; background: var(--glass-2); }
+.card h2 { margin: 0; font: 600 1.2rem/1.25 var(--font-text); letter-spacing: -.025em; }
+.card p { margin: 10px 0 0; color: var(--tx-2); line-height: 1.5; }
+.card .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; align-items: center; }
+.card .rules { font-size: .84rem; color: var(--tx-3); }
+.btn { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 14px; font: 600 .95rem/1 var(--font-text); white-space: nowrap; transition: background-color .2s ease, transform .15s ease, opacity .2s; }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn-p { background: #FFFFFF; color: #12141B; } .btn-p:hover:not(:disabled) { background: #E8FFFB; }
+.btn-s { border: 1px solid var(--edge-2); color: var(--tx); } .btn-s:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
+
+dialog { border: 1px solid var(--edge); border-radius: 22px; padding: 22px 24px; background: var(--glass-2); color: var(--tx); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); width: min(380px, calc(100% - 32px)); }
+dialog::backdrop { background: rgba(8, 6, 16, .35); }
+dialog h3 { margin: 0; font: 600 1.3rem/1.2 var(--font-text); letter-spacing: -.02em; }
+dialog p { margin: 8px 0 18px; color: var(--tx-2); }
+kbd { display: inline-block; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--edge-2); font: 500 .78rem/1 var(--font-mono); color: var(--tx); }
+
+.results { width: min(920px, calc(100% - 24px)); max-height: 88svh; padding: clamp(16px, 3vw, 26px); background: #1a182a; }
+.results::backdrop { background: #080610aa; }
+.results-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.results h4 { margin: 20px 0 9px; color: var(--tx-2); font-size: .9rem; }
+.table-wrap { overflow: auto; border: 1px solid var(--edge); border-radius: 12px; }
+.detail-table { max-height: min(44svh, 420px); }
+table { width: 100%; border-collapse: collapse; white-space: nowrap; text-align: right; font: 500 .83rem/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
+th, td { padding: 11px 13px; border-bottom: 1px solid var(--edge); }
+th:first-child { text-align: left; }
+thead th { position: sticky; top: 0; background: #252338; color: var(--tx-2); }
+tbody tr:nth-child(even) { background: #ffffff04; }
+tbody tr:last-child > * { border-bottom: 0; }
+td.good { color: var(--teal); } td.warn { color: var(--amber); }
+.results .empty { margin: 16px 0 0; color: var(--tx-2); }
+
+.task-picker { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin-bottom: 18px; padding: 16px 18px; border-radius: 17px; }
+.task-picker label { flex: 1 1 180px; display: grid; gap: 5px; color: var(--tx-2); font-size: .86rem; }
+.task-picker select { min-width: 0; width: 100%; height: 44px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid var(--edge-2); background: #242137; color: var(--tx); font: inherit; }
+.task-picker select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.task-picker .difficulty { flex: 0 0 auto; }
+.task-picker .difficulty span { color: var(--tx-2); font-size: .86rem; }
+.task-picker .difficulty b { min-height: 44px; display: grid; align-items: center; font: 500 .86rem/1 var(--font-mono); color: var(--teal); }
+.task-picker p { margin: 0; width: 100%; color: var(--tx-2); font-size: .83rem; }
+
+@media (max-width: 1000px) { .tb-mid { flex: 1 0 100%; order: 1; justify-content: flex-start; padding: 4px 0; } }
+@media (max-width: 760px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-height: none; }
+  .brief { grid-column: 1 / -1; }
+  .keys, .q .track { display: none; }
+  .drive { grid-template-columns: 1fr; }
+  #stage:has(.cover:not(.off)) { min-height: 325px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<main class="console">
+<header class="tb glass">
+  <span class="tb-word">Social<i>Nav</i></span>
+  <span class="tb-goal" id="goal" hidden>
+    <svg class="arrow" id="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 19 20.5 12 16.2 5 20.5Z" fill="currentColor"/></svg>
+    <b id="distance">—</b><small id="height"></small>
+  </span>
+  <span class="tb-goal" id="vlnTag" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h12v13H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12"/></svg>
+    <span>Follow instructions</span>
+  </span>
+  <div class="tb-mid" aria-label="Evaluation progress">
+    <span class="q" id="qPractice">Practice <span class="track"><i></i></span><b></b></span>
+    <span class="q" id="qVln">Vision and Language Navigation <span class="track"><i></i></span><b></b></span>
+    <span class="q" id="qPg">PointGoal <span class="track"><i></i></span><b></b></span>
+  </div>
+  <div class="tb-right">
+    <span class="clock" id="clock" hidden><b id="clockText"></b></span>
+    <button class="tb-btn" id="openResults" hidden>Results</button>
+    <button class="tb-btn" id="reset" hidden>Reset episode</button>
+    <button class="tb-btn" id="release" hidden>Release GPU</button>
+    <span class="conn" id="conn" role="status" aria-label="Connection status"></span>
+  </div>
+</header>
+
+<form class="task-picker glass" id="taskPicker" aria-label="Choose an episode" hidden>
+  <label>Map<select id="pickMap"></select></label>
+  <label>Task<select id="pickTask"></select></label>
+  <div class="difficulty"><span>Difficulty</span><b id="pickDifficulty">Moderate</b></div>
+  <button type="submit" class="btn btn-p" id="next" disabled>Start episode</button>
+  <p id="pickNote" role="status"></p>
+</form>
+<div class="workspace">
+<div>
+<div id="stage" class="glass">
+<canvas id="view" width="640" height="360" aria-label="Live robot camera"></canvas>
+<div class="bump" role="alert">Contact</div>
+<span class="fps" id="fps" hidden></span>
+<section class="cover" id="cover">
+  <div class="cover-in">
+    <p class="k" id="coverK">RAC-Nav · Real-time teleoperation</p>
+    <h1 id="coverT">Ready to start</h1>
+    <p class="s" id="coverS"></p>
+    <div id="loading" hidden>
+      <div class="load-bar" aria-hidden="true"><i id="loadBar"></i></div>
+      <p class="load-n"><span id="loadElapsed"></span><span id="loadRemain"></span></p>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </div>
+</section>
+</div>
+<section class="card glass off" id="cardReady" aria-live="polite">
+  <h2>Press <kbd>Space</kbd> to start</h2>
+  <p>The simulator keeps running while you think.</p>
+  <p id="stopHelp" hidden>At the specified destination, press Enter twice to finish.</p>
+  <p class="rules" id="rules"></p>
+</section>
+<section class="card glass off" id="cardEnded" aria-live="polite">
+  <h2 id="resultText"></h2>
+  <p id="endedText"></p>
+</section>
+</div>
+<aside class="side" aria-label="Task and controls">
+<div class="brief glass" id="brief" hidden><p id="instruction"></p></div>
+<div class="map glass off" id="mapBox">
+  <canvas id="map" width="560" height="560" aria-label="Odometry minimap"></canvas>
+  <span class="scale" id="mapScale"></span>
+</div>
+<div class="drive glass off" id="drive">
+  <div class="spd"><b id="speed">0.0</b><span id="gearLabel">m/s · Stopped</span></div>
+  <div class="meters">
+    <div class="meter" aria-hidden="true"><i id="speedBar"></i></div>
+    <div class="meter turn" aria-hidden="true"><i id="turnBar"></i></div>
+  </div>
+  <div class="keys" aria-hidden="true">
+    <span class="kc"></span><span class="kc" id="kW">W</span><span class="kc"></span>
+    <span class="kc" id="kA">A</span><span class="kc" id="kShift">⇧</span><span class="kc" id="kD">D</span>
+  </div>
+</div>
+</aside>
+</div>
+</main>
+
+<dialog class="results" id="resultsDialog" aria-labelledby="resultsTitle">
+  <div class="results-head">
+    <h3 id="resultsTitle">Evaluation results</h3>
+    <form method="dialog"><button class="btn btn-s">Close</button></form>
+  </div>
+  <div class="table-wrap">
+    <table aria-label="Summary by task">
+      <thead><tr><th scope="col">Task</th><th scope="col">Valid episodes</th><th scope="col">SR</th><th scope="col">SafeSR</th><th scope="col">SPL</th><th scope="col">DCR</th></tr></thead>
+      <tbody id="summaryRows"></tbody>
+    </table>
+  </div>
+  <p class="empty" id="resultsMessage" role="status"></p>
+  <section id="resultDetails" hidden>
+    <h4>Episode results</h4>
+    <div class="table-wrap detail-table" tabindex="0" aria-label="Scrollable episode results">
+      <table aria-label="Episode results">
+        <thead><tr><th scope="col">Episode</th><th scope="col">Task</th><th scope="col">Result</th><th scope="col">Steps</th><th scope="col">SR</th><th scope="col">SafeSR</th><th scope="col">SPL</th><th scope="col">DCR</th><th scope="col">Pedestrian contacts</th><th scope="col">Physical contacts</th></tr></thead>
+        <tbody id="detailRows"></tbody>
+      </table>
+    </div>
+  </section>
+</dialog>
+
+<dialog id="stopDialog" aria-labelledby="stopTitle">
+  <h3 id="stopTitle">End here?</h3>
+  <p>Press <kbd>Enter</kbd> again to submit or <kbd>Esc</kbd> to continue. The simulator keeps running.</p>
+  <button id="cancel" class="btn btn-s" autofocus>Continue</button>
+</dialog>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const client = crypto.randomUUID();
+  const viewCanvas = $('view'), view = viewCanvas.getContext('2d');
+  const mapCanvas = $('map'), map = mapCanvas.getContext('2d');
+  let state = {}, online = false, busy = false, live = {}, streamFor = null, streamAbort = null, errorText = '';
+  const held = new Set();
+  let input = {seq:0, gear:0, turn:0}, inflight = false, dirty = false;
+  let decoding = false, pendingFrame = null, frames = [], mapDirty = false;
+
+  const PHASES = [['starting_ue','Start Unreal Engine'], ['scene_setup','Load map and doors'], ['pedestrians','Spawn pedestrians'], ['first_frame','Capture the first frame']];
+  const endings = {stop:'Stopped', budget_exhausted:'Time expired', pointgoal_arrival:'Arrived', episode_ended:'Ended'};
+  const releases = {operator_released:'GPU released. Restart this episode to continue.', idle_timeout:'GPU released after 30 minutes of inactivity'};
+  const taskName = t => t === 'vln' ? 'Vision and Language Navigation (VLN)' : t === 'pointgoal' ? 'PointGoal' : '';
+  let choices = [], choicesKey = '';
+
+  async function request(path, payload, keepalive = false) {
+    const headers = {'X-Teleop-Client':client};
+    const options = {headers, keepalive};
+    if (payload !== undefined) {
+      Object.assign(options, {method:'POST', body:JSON.stringify(payload)});
+      headers['Content-Type'] = 'application/json';
+    }
+    const response = await fetch(path, options);
+    const reply = await response.json();
+    if (!response.ok) throw new Error(reply.error);
+    return reply;
+  }
+  const running = () => state.status === 'running' && live.status === 'running';
+  const fmt = s => s >= 60 ? Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0') : Math.max(0, Math.round(s)) + ' s';
+
+  function showScreens() {
+    const st = state.status;
+    const ended = ['ended','saving'].includes(st) || (st === 'running' && live.status === 'ended');
+    const ready = st === 'ready' && live.status === 'waiting_start';
+    const playing = !ended && (st === 'running' || (st === 'ready' && live.status === 'running'));
+    const onStage = ready || playing || ended;
+    $('cover').classList.toggle('off', onStage && st !== 'loading');
+    $('cardReady').classList.toggle('off', !ready);
+    $('stopHelp').hidden = state.task_type !== 'vln';
+    $('cardEnded').classList.toggle('off', !ended);
+    document.body.classList.toggle('live', onStage);
+    $('drive').classList.toggle('off', !playing);
+    $('mapBox').classList.toggle('off', !(playing || ended || ready));
+    $('loading').hidden = st !== 'loading';
+    $('coverK').textContent = state.map_name ? state.map_name + ' · ' + taskName(state.task_type) : 'Real-time teleoperation';
+    if (st === 'loading') { $('coverT').textContent = 'Preparing scene'; showLoading(); }
+    else {
+      $('coverT').textContent = st === 'failed' ? 'Episode interrupted' : st === 'done' ? 'All tasks complete' : st === 'ready' ? 'Connecting to the camera…' : 'Ready to start';
+      $('coverS').textContent = errorText || (!online ? 'Disconnected. Reconnecting…' : !state.controller ? 'Another window is in control' :
+        st === 'failed' ? 'Reset to retry this task' : st === 'idle' && state.release_reason ? releases[state.release_reason] :
+        st === 'done' ? 'Evaluation results are available.' : st === 'idle' ? 'Choose a scene and task to start.' : '');
+      $('coverS').classList.toggle('err', !!errorText || !online);
+    }
+    if (ended) {
+      $('resultText').textContent = endings[live.end_reason || state.end_reason] || 'Ended';
+      $('endedText').textContent = st === 'ended' ? 'Results saved' : 'Validating and saving results…';
+    }
+  }
+
+  function showLoading() {
+    const phases = state.load_phases || [{phase:'starting_ue', started_s:0}];
+    const expected = state.load_expected_s || {};
+    const elapsed = state.load_elapsed_s ?? 0;
+    const current = phases[phases.length - 1].phase;
+    const index = Math.max(0, PHASES.findIndex(([key]) => key === current));
+    const started = Object.fromEntries(phases.map(p => [p.phase, p.started_s]));
+    let done = 0, total = 0;
+    PHASES.forEach(([key], i) => {
+      const e = expected[key] ?? 20; total += e;
+      if (i < index) done += e;
+      else if (i === index) done += Math.min(e * .95, elapsed - (started[key] ?? 0));
+    });
+    $('coverS').textContent = PHASES[index][1] + '…';
+    $('coverS').classList.remove('err');
+    $('steps').replaceChildren(...PHASES.map(([key, label], i) => {
+      const li = document.createElement('li');
+      li.className = i < index ? 'done' : i === index ? 'now' : '';
+      const end = started[PHASES[i+1]?.[0]];
+      const took = i < index && end !== undefined ? end - (started[key] ?? 0) : null;
+      li.innerHTML = `<i></i><span>${label}</span><small>${took > 0 ? fmt(took) : ''}</small>`;
+      return li;
+    }));
+    $('loadBar').style.transform = `scaleX(${Math.min(.98, done / Math.max(1, total)).toFixed(3)})`;
+    $('loadElapsed').textContent = fmt(elapsed);
+    $('loadRemain').textContent = 'Time remaining: ' + fmt(Math.max(3, total - done));
+  }
+
+  function showControls() {
+    const st = state.status;
+    $('conn').classList.toggle('on', online && !!state.controller);
+    $('openResults').hidden = !state.queue?.choices;
+    $('openResults').disabled = !online || busy || ['loading','running','saving'].includes(st);
+    $('taskPicker').hidden = !choices.length || !['idle','failed','ended'].includes(st);
+    $('next').disabled = !online || !state.controller || busy || !selectedChoice() ||
+      selectedChoice().status !== 'available';
+    $('reset').hidden = !['ready','running','loading','failed','saving'].includes(st);
+    $('reset').disabled = !online || !state.controller;
+    $('release').hidden = !['loading','ready'].includes(st);
+    $('release').disabled = !online || !state.controller || busy;
+    showScreens();
+    if (st === 'ended' && !choices.some(choice => !choice.practice && choice.status !== 'completed')) {
+      $('endedText').textContent = 'Evaluation complete';
+    }
+  }
+
+  function selectedChoice() {
+    return choices.find(choice => choice.order === Number($('pickTask').value));
+  }
+
+  function showSelectedChoice() {
+    const choice = selectedChoice();
+    $('pickDifficulty').textContent = choice?.practice ? 'Static practice' : 'Moderate';
+    $('pickNote').textContent = !choice ? '' : {
+      completed: 'Episode complete.',
+      awaiting_vln: 'Complete VLN on this map before PointGoal.',
+      available: choice.practice ? 'City practice episodes are saved separately.' : 'The evaluation contains 64 episodes.'
+    }[choice.status];
+    showControls();
+  }
+
+  function setTaskOptions() {
+    const tasks = choices.filter(choice => choice.map_id === $('pickMap').value);
+    const previous = Number($('pickTask').value);
+    const selection = tasks.find(choice => choice.order === previous && choice.status === 'available') ||
+      tasks.find(choice => choice.status === 'available') || tasks[0];
+    const labels = {completed:' · Complete', awaiting_vln:' · Locked', available:''};
+    $('pickTask').replaceChildren(...tasks.map(choice =>
+      new Option(taskName(choice.task_type) + labels[choice.status], choice.order)));
+    if (selection) $('pickTask').value = selection.order;
+    showSelectedChoice();
+  }
+
+  function setChoices(nextChoices) {
+    const key = JSON.stringify(nextChoices);
+    if (key === choicesKey) return;
+    choicesKey = key;
+    choices = nextChoices;
+    const maps = [...new Map(choices.map(choice => [choice.map_id, choice])).values()]
+      .sort((a, b) => Number(a.practice) - Number(b.practice) || a.map_name.localeCompare(b.map_name, 'zh-CN'));
+    const previous = $('pickMap').value;
+    const first = choices.find(choice => !choice.practice && choice.status === 'available');
+    $('pickMap').replaceChildren(...maps.map(choice => {
+      const option = new Option(choice.map_name + (choice.practice ? ' (City practice)' : ''), choice.map_id);
+      option.title = choice.map_id;
+      return option;
+    }));
+    $('pickMap').value = maps.some(choice => choice.map_id === previous) ? previous :
+      first?.map_id || maps[0]?.map_id || '';
+    setTaskOptions();
+  }
+
+  const percent = value => Number.isFinite(value) ? (100 * value).toFixed(1) + '%' : '—';
+  const scoreNames = ['SR', 'SafeSR', 'SPL', 'DCR'];
+  const scoreStatuses = {success:'Success', failed:'Failure', timeout:'Timeout', stuck_timeout:'Stuck'};
+
+  function resultRow(values) {
+    const row = document.createElement('tr');
+    values.forEach((value, index) => {
+      const cell = document.createElement(index ? 'td' : 'th');
+      if (!index) cell.scope = 'row';
+      cell.textContent = value ?? '—';
+      row.append(cell);
+    });
+    return row;
+  }
+
+  function renderResults(results) {
+    const counts = state.queue.counts;
+    const groups = [[taskName('vln'), 'vln', counts.vln[1]], [taskName('pointgoal'), 'pointgoal', counts.pointgoal[1]],
+                    ['Total', null, counts.vln[1] + counts.pointgoal[1]]];
+    $('summaryRows').replaceChildren(...groups.map(([name, kind, total]) => {
+      const selected = kind ? results.filter(result => result.task_type === kind) : results;
+      const means = scoreNames.map(key => {
+        const values = selected.map(result => result[key]).filter(Number.isFinite);
+        return percent(values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null);
+      });
+      return resultRow([name, selected.length + '/' + total, ...means]);
+    }));
+    $('detailRows').replaceChildren(...results.map(result => {
+      const row = resultRow([result.order, taskName(result.task_type), scoreStatuses[result.status],
+        result.steps, result.SR, result.SafeSR, percent(result.SPL), percent(result.DCR),
+        result.HCR_event_count, result.collision_or_contact_events]);
+      row.cells[2].classList.add(result.SR === 1 ? 'good' : 'warn');
+      return row;
+    }));
+    $('resultDetails').hidden = !results.length;
+    $('resultsMessage').textContent = results.length ? '' : 'No scored episodes yet';
+    $('resultsMessage').hidden = !!results.length;
+  }
+
+  function showLive() {
+    const active = live.status === 'running';
+    document.body.classList.toggle('contact', !!live.contact && active);
+    $('clock').hidden = !Number.isInteger(live.remaining_steps);
+    if (!$('clock').hidden) {
+      $('clockText').textContent = fmt(live.remaining_steps / 10);
+      $('clock').classList.toggle('low', live.remaining_steps < 300);
+    }
+    const v = live.speed_mps || 0, w = live.turn_rps || 0;
+    $('speed').textContent = v.toFixed(1);
+    $('speedBar').style.width = Math.min(100, 100 * v).toFixed(0) + '%';
+    $('gearLabel').textContent = 'm/s · ' + (input.gear === 2 ? 'Fast' : input.gear === 1 ? 'Forward' : v > .01 ? 'Slow' : 'Stopped');
+    const t = Math.max(-1, Math.min(1, w));
+    Object.assign($('turnBar').style, t >= 0 ? {left:(50 - 50*t)+'%', width:(50*t)+'%'} : {left:'50%', width:(-50*t)+'%'});
+    const pg = live.pointgoal;
+    $('goal').hidden = !pg;
+    $('vlnTag').hidden = !(state.task_type === 'vln' && state.status !== 'idle');
+    if (pg) {
+      $('arrow').style.transform = 'rotate(' + pg.direction_deg + 'deg)';
+      $('distance').textContent = pg.distance_m.toFixed(1) + ' m';
+      const dz = pg.height_delta_m;
+      $('height').textContent = Math.abs(dz) <= 1 ? '' : dz > 0 ? `Higher floor ${dz.toFixed(1)} m` : `Lower floor ${(-dz).toFixed(1)} m`;
+    }
+    if (!mapDirty) { mapDirty = true; requestAnimationFrame(() => { mapDirty = false; drawMap(); }); }
+  }
+
+  function drawMap() {
+    const W = 560, c = W / 2, ctx = map;
+    ctx.clearRect(0, 0, W, W);
+    ctx.fillStyle = 'rgba(10, 8, 20, .55)'; ctx.fillRect(0, 0, W, W);
+    const odo = live.odometry;
+    if (!odo) return;
+    const h = odo.heading_deg * Math.PI / 180, ch = Math.cos(h), sh = Math.sin(h);
+    const local = ([x, y]) => { const dx = x - odo.x, dy = y - odo.y; return [dx*ch + dy*sh, -dx*sh + dy*ch]; };
+    const trail = (live.trail || []).map(local);
+    const goal = live.pointgoal ? [live.pointgoal.forward_m, live.pointgoal.left_m] : null;
+    let extent = 8;
+    for (const [f, l] of trail) extent = Math.max(extent, Math.hypot(f, l) * 1.15);
+    if (goal) extent = Math.max(extent, Math.min(Math.hypot(...goal) * 1.15, 60));
+    extent = Math.min(extent, 60);
+    const step = extent > 30 ? 10 : extent > 12 ? 5 : 2;
+    const scale = (c - 22) / extent, cy = c + 40;
+    const P = ([f, l]) => [c - l * scale, cy - f * scale];
+    ctx.strokeStyle = 'rgba(255, 255, 255, .07)'; ctx.lineWidth = 1.5;
+    for (let r = step; r <= extent * 1.4; r += step) { ctx.beginPath(); ctx.arc(c, cy, r * scale, 0, 2 * Math.PI); ctx.stroke(); }
+    $('mapScale').textContent = step + ' m';
+    // view wedge, faded towards its edge
+    const fan = ctx.createRadialGradient(c, cy, 0, c, cy, 150);
+    fan.addColorStop(0, 'rgba(94, 234, 212, .32)'); fan.addColorStop(1, 'rgba(94, 234, 212, 0)');
+    ctx.fillStyle = fan; ctx.beginPath(); ctx.moveTo(c, cy); ctx.arc(c, cy, 150, -Math.PI/2 - .78, -Math.PI/2 + .78); ctx.closePath(); ctx.fill();
+    if (trail.length) {
+      ctx.lineJoin = ctx.lineCap = 'round';
+      const [sx, sy] = P(trail[0]);
+      const line = ctx.createLinearGradient(sx, sy, c, cy);
+      line.addColorStop(0, 'rgba(94, 234, 212, .25)'); line.addColorStop(1, 'rgba(94, 234, 212, .95)');
+      ctx.strokeStyle = line; ctx.lineWidth = 5;
+      ctx.beginPath(); trail.forEach((p, i) => { const [x, y] = P(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.lineTo(c, cy); ctx.stroke();
+      ctx.fillStyle = '#17132A'; ctx.strokeStyle = 'rgba(255, 255, 255, .7)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 2*Math.PI); ctx.fill(); ctx.stroke();
+    }
+    if (goal) {
+      let [gx, gy] = P(goal);
+      const dx = gx - c, dy = gy - cy, lim = c - 20;
+      const k = Math.max(Math.abs(dx) / lim, dy < 0 ? -dy / (cy - 20) : dy / (W - cy - 20));
+      const clipped = k > 1;
+      if (clipped) { gx = c + dx / k; gy = cy + dy / k; }
+      const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, 40);
+      glow.addColorStop(0, 'rgba(251, 191, 36, .45)'); glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(gx, gy, 40, 0, 2*Math.PI); ctx.fill();
+      ctx.fillStyle = '#FBBF24'; ctx.strokeStyle = '#17132A'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const r = i % 2 ? 7 : 16, a = -Math.PI/2 + i*Math.PI/5; ctx.lineTo(gx + r*Math.cos(a), gy + r*Math.sin(a)); }
+      ctx.closePath(); ctx.stroke(); ctx.fill();
+      if (clipped) {
+        ctx.fillStyle = '#FBBF24'; ctx.font = '600 24px "Geist Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillText(Math.hypot(...goal).toFixed(0) + ' m', Math.min(W-46, Math.max(46, gx)), Math.min(W-14, Math.max(30, gy + (gy > cy ? -26 : 40))));
+      }
+    }
+    ctx.save(); ctx.translate(c, cy);
+    ctx.shadowColor = 'rgba(94, 234, 212, .8)'; ctx.shadowBlur = 18;
+    ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#17132A'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(13, 13); ctx.lineTo(0, 6); ctx.lineTo(-13, 13); ctx.closePath(); ctx.stroke(); ctx.fill();
+    ctx.restore();
+  }
+
+  async function paint(base64) {
+    pendingFrame = base64;
+    if (decoding) return;
+    decoding = true;
+    try {
+      while (pendingFrame) {
+        const data = pendingFrame; pendingFrame = null;
+        const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes], {type:'image/jpeg'}));
+        if (viewCanvas.width !== bitmap.width || viewCanvas.height !== bitmap.height) {
+          viewCanvas.width = bitmap.width; viewCanvas.height = bitmap.height;
+        }
+        view.drawImage(bitmap, 0, 0);
+        bitmap.close();
+        const now = performance.now();
+        frames.push(now);
+        while (frames.length && now - frames[0] > 2000) frames.shift();
+        $('fps').hidden = false;
+        $('fps').textContent = (frames.length / 2).toFixed(0) + ' FPS';
+      }
+    } finally { decoding = false; }
+  }
+
+  function onMessage(message) {
+    const was = live.status;
+    live = message;
+    if (Number.isInteger(message.input_seq)) input.seq = Math.max(input.seq, message.input_seq);
+    if (message.jpeg) paint(message.jpeg);
+    if (message.status === 'ended' && was !== 'ended') releaseKeys();
+    showLive(); showControls();
+  }
+
+  async function openStream(attempt) {
+    if (streamFor === attempt) return;
+    streamAbort?.abort();
+    streamFor = attempt;
+    const abort = streamAbort = new AbortController();
+    try {
+      const response = await fetch('/rt/stream?attempt=' + attempt, {headers:{'X-Teleop-Client':client}, signal:abort.signal});
+      if (!response.ok || !response.body) throw new Error('stream');
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = '';
+      for (;;) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        buffer += value;
+        let cut;
+        while ((cut = buffer.indexOf('\n\n')) >= 0) {
+          const block = buffer.slice(0, cut); buffer = buffer.slice(cut + 2);
+          const line = block.split('\n').find(l => l.startsWith('data: '));
+          if (line) onMessage(JSON.parse(line.slice(6)));
+        }
+      }
+    } catch (error) {
+    } finally {
+      if (streamFor === attempt && streamAbort === abort) {
+        releaseKeys();
+        streamFor = null;
+        if (live.status === 'running') live.status = 'reconnecting';
+      }
+    }
+  }
+
+  function currentInput() {
+    const gear = held.has('w') ? (held.has('shift') ? 2 : 1) : 0;
+    const turn = (held.has('a') ? 1 : 0) - (held.has('d') ? 1 : 0);
+    return {gear, turn};
+  }
+  function showKeys() {
+    const v = currentInput();
+    $('kW').classList.toggle('on', v.gear > 0);
+    $('kShift').classList.toggle('on', held.has('shift'));
+    $('kA').classList.toggle('on', v.turn > 0);
+    $('kD').classList.toggle('on', v.turn < 0);
+  }
+  async function pushInput(heartbeat = false) {
+    if (!running() || !state.controller || !online) return;
+    const value = currentInput();
+    if (value.gear !== input.gear || value.turn !== input.turn) { Object.assign(input, value); dirty = true; }
+    else if (!heartbeat && !dirty) return;
+    if (inflight) { dirty = true; return; }
+    inflight = true; dirty = false;
+    try {
+      const reply = await request('/rt/input',
+        {attempt_id:state.attempt_id, seq:++input.seq, gear:input.gear, turn:input.turn});
+      if (Number.isInteger(reply.input_seq)) input.seq = Math.max(input.seq, reply.input_seq);
+    }
+    catch (error) {}
+    finally { inflight = false; if (dirty) pushInput(); }
+  }
+  function releaseKeys() { held.clear(); showKeys(); pushInput(); }
+
+  function setQueue(queue) {
+    const current = ['loading','ready','running','saving'].includes(state.status) ?
+      (state.practice ? 'practice' : state.task_type) : null;
+    for (const [id, kind] of [['qPractice','practice'], ['qVln','vln'], ['qPg','pointgoal']]) {
+      const [done, total] = queue.counts[kind];
+      $(id).querySelector('b').textContent = done + '/' + total;
+      $(id).querySelector('i').style.width = (100 * done / Math.max(1, total)) + '%';
+      $(id).classList.toggle('cur', kind === current);
+    }
+  }
+
+  async function refresh() {
+    if (busy) return;
+    try {
+      const update = await request('/state');
+      online = true;
+      const previous = state.attempt_id;
+      state = update;
+      if (state.attempt_id !== previous) {
+        live = {}; view.clearRect(0, 0, viewCanvas.width, viewCanvas.height); map.clearRect(0, 0, 560, 560);
+        input = {seq:0, gear:0, turn:0}; $('fps').hidden = true; errorText = '';
+      }
+      if (state.queue) {
+        if (!state.queue.next && state.status === 'idle') state.status = 'done';
+        setQueue(state.queue);
+        setChoices(state.queue.choices || []);
+      }
+      $('instruction').textContent = state.instruction || '';
+      $('rules').textContent = state.rules || '';
+      $('brief').hidden = !state.instruction || !['ready','running','ended','saving'].includes(state.status);
+      if (['ready','running'].includes(state.status) && state.controller && state.attempt_id) openStream(state.attempt_id);
+      if (!['ready','running'].includes(state.status) && streamAbort) { streamAbort.abort(); streamFor = null; }
+      showLive();
+    } catch (error) { online = false; }
+    showControls();
+  }
+
+  async function send(path, payload) {
+    busy = true; errorText = ''; showControls();
+    try { await request(path, payload); }
+    catch (error) { errorText = error.message; }
+    finally { busy = false; await refresh(); }
+  }
+  async function start() {
+    if (state.status !== 'ready' || live.status !== 'waiting_start' || busy) return;
+    busy = true;
+    try { await request('/rt/start', {attempt_id:state.attempt_id}); state.status = 'running'; live.status = 'running'; }
+    catch (error) { errorText = error.message; }
+    finally { busy = false; showLive(); showControls(); }
+  }
+
+  $('taskPicker').onsubmit = event => {
+    event.preventDefault();
+    const choice = selectedChoice();
+    if (!$('next').disabled && choice) {
+      send('/session/next', {attempt_id:state.attempt_id ?? null, order:choice.order});
+    }
+  };
+  $('pickMap').onchange = setTaskOptions;
+  $('pickTask').onchange = showSelectedChoice;
+  $('reset').onclick = () => { if (confirm('Archive this attempt and restart the task?')) send('/session/reset', {attempt_id:state.attempt_id}); };
+  $('release').onclick = () => { if (confirm('Release the GPU? Saved episodes are retained and this episode restarts.')) send('/session/release', {attempt_id:state.attempt_id}); };
+  $('cancel').onclick = () => $('stopDialog').close();
+  $('openResults').onclick = async () => {
+    $('summaryRows').replaceChildren();
+    $('resultDetails').hidden = true;
+    $('resultsMessage').hidden = false;
+    $('resultsMessage').textContent = 'Loading results…';
+    $('resultsDialog').showModal();
+    try { renderResults(await request('/results')); }
+    catch (error) { $('resultsMessage').textContent = 'Unable to load results. Close and retry.'; }
+  };
+
+  const keyMap = {w:'w', arrowup:'w', a:'a', arrowleft:'a', d:'d', arrowright:'d', shift:'shift'};
+  window.addEventListener('keydown', event => {
+    if ($('resultsDialog').open) return;
+    const key = event.key.toLowerCase();
+    if (['ready','running'].includes(state.status) && (key in keyMap || key === ' ' || key === 'enter')) event.preventDefault();
+    if (event.ctrlKey || event.metaKey || event.altKey || !state.controller) return;
+    if (key === ' ' && !event.repeat) return start();
+    if (key === 'enter' && !event.repeat && running() && state.task_type === 'vln') {
+      if ($('stopDialog').open) {
+        $('stopDialog').close();
+        request('/rt/stop', {attempt_id:state.attempt_id}).catch(error => errorText = error.message);
+      } else $('stopDialog').showModal();
+      return;
+    }
+    if (key === 'escape' && $('stopDialog').open) return $('stopDialog').close();
+    if (!(key in keyMap) || event.repeat) return;
+    held.add(keyMap[key]); showKeys(); pushInput();
+  });
+  window.addEventListener('keyup', event => {
+    const key = event.key.toLowerCase();
+    if (!(key in keyMap)) return;
+    held.delete(keyMap[key]); showKeys(); pushInput();
+  });
+  window.addEventListener('blur', releaseKeys);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseKeys(); });
+  window.addEventListener('pagehide', () => request('/client-event', {event:'disconnect'}, true).catch(() => {}));
+  setInterval(() => pushInput(true), 150);
+  setInterval(refresh, 700);
+  refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "navgpt-vla",
+  "profile_id": "navgpt-vla-released-camera-v1",
+  "task_type": "vln",
+  "checkpoint": "vln/NavGPT-VLA/.weights",
+  "source_basis": "official_evaluator",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "vln/NavGPT-VLA/navgpt/environment/r2r.py",
+      "commit": "f71232985b8a2edd2e2b57cc751f679c2f2b51b7",
+      "url": "https://github.com/metacognitionai/NavGPT-3/blob/f71232985b8a2edd2e2b57cc751f679c2f2b51b7/navgpt/environment/r2r.py"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.0,
+          0.0,
+          1.25
+        ],
+        "yaw_left_deg": 0.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 400,
+        "height": 400,
+        "K": [
+          [
+            115.47005383792519,
+            0.0,
+            200.0
+          ],
+          [
+            0.0,
+            115.47005383792519,
+            200.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": null
+    },
+    {
+      "name": "left",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.0,
+          0.0,
+          1.25
+        ],
+        "yaw_left_deg": 90.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 400,
+        "height": 400,
+        "K": [
+          [
+            115.47005383792519,
+            0.0,
+            200.0
+          ],
+          [
+            0.0,
+            115.47005383792519,
+            200.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": null
+    },
+    {
+      "name": "back",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.0,
+          0.0,
+          1.25
+        ],
+        "yaw_left_deg": 180.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 400,
+        "height": 400,
+        "K": [
+          [
+            115.47005383792519,
+            0.0,
+            200.0
+          ],
+          [
+            0.0,
+            115.47005383792519,
+            200.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": null
+    },
+    {
+      "name": "right",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.0,
+          0.0,
+          1.25
+        ],
+        "yaw_left_deg": -90.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 400,
+        "height": 400,
+        "K": [
+          [
+            115.47005383792519,
+            0.0,
+            200.0
+          ],
+          [
+            0.0,
+            115.47005383792519,
+            200.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": null
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [
+    "Four simultaneous panorama RGB views, matched to the released VLA training config."
+  ],
+  "backend_parameters": {},
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}

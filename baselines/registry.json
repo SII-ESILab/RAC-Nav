@@ -1,0 +1,701 @@
+{
+  "iplanner": {
+    "name": "iPlanner",
+    "source": "pointgoal/iPlanner",
+    "environment": "pointgoal/iPlanner/.venv",
+    "weights": "pointgoal/iPlanner/.weights/plannernet.pt",
+    "modality": "Depth",
+    "goal": "point_goal",
+    "output": "trajectory",
+    "task_type": "pointgoal",
+    "project": "pointgoal/iPlanner",
+    "repository_url": "https://github.com/leggedrobotics/iPlanner.git",
+    "weights_directory": "pointgoal/iPlanner/.weights",
+    "revision": "4a8d823ff9d09c3f626b727e7e00484b38f80d49",
+    "python_paths": [
+      "iplanner"
+    ],
+    "weights_url": "https://drive.google.com/file/d/1UD11sSlOZlZhzij2gG_OmxbBN4WxVsO_/view",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "pypose": "0.7.3",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "viplanner": {
+    "name": "ViPlanner",
+    "source": "pointgoal/ViPlanner",
+    "environment": "pointgoal/ViPlanner/.venv",
+    "weights": "pointgoal/ViPlanner/.weights/model.pt",
+    "modality": "Depth+Semantic",
+    "goal": "point_goal",
+    "output": "trajectory",
+    "task_type": "pointgoal",
+    "project": "pointgoal/ViPlanner",
+    "repository_url": "https://github.com/leggedrobotics/viplanner.git",
+    "weights_directory": "pointgoal/ViPlanner/.weights",
+    "revision": "6fcf3c60f6fa3b28b3a11af054d6033825923789",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://drive.google.com/file/d/1PY7XBkyIGESjdh1cMSiJgwwaIT0WaxIc/view",
+    "python": "3.8.20",
+    "packages": {
+      "torch": "2.0.1",
+      "torchvision": "0.15.2",
+      "transformers": "4.31.0",
+      "numpy": "1.24.4",
+      "opencv-python": "4.8.1.78"
+    }
+  },
+  "falcon": {
+    "name": "Falcon",
+    "source": "pointgoal/Falcon",
+    "environment": "pointgoal/Falcon/.venv",
+    "weights": "pointgoal/Falcon/.weights/pretrained_model/falcon_noaux_25.pth",
+    "modality": "Depth+State",
+    "goal": "point_goal",
+    "output": "velocity",
+    "task_type": "pointgoal",
+    "project": "pointgoal/Falcon",
+    "repository_url": "https://github.com/Zeying-Gong/Falcon.git",
+    "weights_directory": "pointgoal/Falcon/.weights",
+    "revision": "d15ef512c4b1451f9daeaf6d4d7ecc702ed57430",
+    "python_paths": [
+      "habitat-lab",
+      "habitat-baselines"
+    ],
+    "weights_url": "https://drive.google.com/drive/folders/1Bx1L9U345P_9pUfADk3Tnj7uK01EpxZY",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "socialnav-map": {
+    "name": "SocialNav-Map",
+    "source": "pointgoal/SocialNav-Map",
+    "environment": "pointgoal/SocialNav-Map/.venv",
+    "weights": null,
+    "modality": "RGB-D+State",
+    "goal": "point_goal",
+    "output": "velocity",
+    "task_type": "pointgoal",
+    "project": "pointgoal/SocialNav-Map",
+    "repository_url": "https://github.com/linglingxiansen/SocialNav-Map.git",
+    "weights_directory": "pointgoal/SocialNav-Map/.weights",
+    "revision": "da997b2c21fb6dd08f996104bcad07a46c084290",
+    "python_paths": [
+      "socialnav-map",
+      "Falcon/habitat-lab",
+      "Falcon/habitat-baselines"
+    ],
+    "weights_url": "https://download.pytorch.org/models/maskrcnn_resnet50_fpn_coco-bf2d0c1e.pth",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "citywalker": {
+    "name": "CityWalker",
+    "source": "pointgoal/CityWalker",
+    "environment": "pointgoal/CityWalker/.venv",
+    "weights": "pointgoal/CityWalker/.weights/CityWalker_2000hr.ckpt",
+    "modality": "RGB",
+    "goal": "point_goal",
+    "output": "trajectory",
+    "task_type": "pointgoal",
+    "project": "pointgoal/CityWalker",
+    "repository_url": "https://github.com/ai4ce/CityWalker.git",
+    "weights_directory": "pointgoal/CityWalker/.weights",
+    "revision": "ab0ef60b17dc4d1d16c7d95dd143e6dac91abed1",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://github.com/ai4ce/CityWalker/releases",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "limo": {
+    "name": "LiMo",
+    "source": "pointgoal/LiMo",
+    "environment": "pointgoal/LiMo/.venv",
+    "weights": "pointgoal/LiMo/.weights/limo_trained_on_D_aug.safetensors",
+    "modality": "RGB",
+    "goal": "point_goal",
+    "output": "SE2_trajectory",
+    "task_type": "pointgoal",
+    "project": "pointgoal/LiMo",
+    "repository_url": "https://github.com/leggedrobotics/less-is-more.git",
+    "weights_directory": "pointgoal/LiMo/.weights",
+    "revision": "b315fd67c1c731fd889dd1fc1ea8e493b0212ff3",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://huggingface.co/yv1es/less-is-more",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "logoplanner": {
+    "name": "LoGoPlanner",
+    "source": "pointgoal/LoGoPlanner/baselines/logoplanner",
+    "environment": "pointgoal/LoGoPlanner/.venv",
+    "weights": "pointgoal/LoGoPlanner/.weights/logoplanner_policy.ckpt",
+    "modality": "RGB-D",
+    "goal": "point_goal",
+    "output": "trajectory",
+    "task_type": "pointgoal",
+    "project": "pointgoal/LoGoPlanner",
+    "repository_url": "https://github.com/InternRobotics/NavDP.git",
+    "weights_directory": "pointgoal/LoGoPlanner/.weights",
+    "revision": "bff5eb8857f50e082243fb455d312409daabc3aa",
+    "python_paths": [
+      "baselines/logoplanner"
+    ],
+    "weights_url": "https://huggingface.co/InternRobotics/LoGoPlanner",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "navdp": {
+    "name": "NavDP",
+    "source": "pointgoal/NavDP/baselines/navdp",
+    "environment": "pointgoal/NavDP/.venv",
+    "weights": "pointgoal/NavDP/.weights/NavDP",
+    "modality": "RGB-D",
+    "goal": "point_goal",
+    "output": "trajectory",
+    "task_type": "pointgoal",
+    "project": "pointgoal/NavDP",
+    "repository_url": "https://github.com/InternRobotics/NavDP.git",
+    "weights_directory": "pointgoal/NavDP/.weights",
+    "revision": "bff5eb8857f50e082243fb455d312409daabc3aa",
+    "python_paths": [
+      "baselines/navdp"
+    ],
+    "weights_url": "https://docs.google.com/forms/d/e/1FAIpQLSdl3RvajO5AohwWZL5C0yM-gkSqrNaLGp1OzN9oF24oNLfikw/viewform",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "navol": {
+    "name": "NavOL",
+    "source": "pointgoal/NavOL",
+    "environment": "pointgoal/NavOL/.venv",
+    "weights": "pointgoal/NavOL/.weights/models/checkpoints/navol-mpc-iter1000.pt",
+    "modality": "RGB-D",
+    "goal": "point_goal",
+    "output": "trajectory",
+    "task_type": "pointgoal",
+    "project": "pointgoal/NavOL",
+    "repository_url": "https://github.com/LogosIntelligenceLab/NavOL.git",
+    "weights_directory": "pointgoal/NavOL/.weights",
+    "revision": "c0f3e8bb813f7910ac89c626d097136e3c89ad00",
+    "python_paths": [
+      "source/rsl_rl",
+      "source/navol",
+      "source/torchinterp1d"
+    ],
+    "weights_url": "https://huggingface.co/datasets/WAboutme/NavOL",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "x-navdp": {
+    "name": "X-NavDP",
+    "source": "pointgoal/X-NavDP/baselines/x-navdp",
+    "environment": "pointgoal/X-NavDP/.venv",
+    "weights": "pointgoal/X-NavDP/.weights/X-NavDP",
+    "modality": "RGB-D",
+    "goal": "point_goal",
+    "output": "trajectory",
+    "task_type": "pointgoal",
+    "project": "pointgoal/X-NavDP",
+    "repository_url": "https://github.com/InternRobotics/NavDP.git",
+    "weights_directory": "pointgoal/X-NavDP/.weights",
+    "revision": "bff5eb8857f50e082243fb455d312409daabc3aa",
+    "python_paths": [
+      "baselines/x-navdp/eval/src",
+      "baselines/x-navdp"
+    ],
+    "weights_url": "https://huggingface.co/InternRobotics/X-NavDP/blob/main/x-navdp_posttrain.ckpt",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "socialnav": {
+    "name": "SocialNav",
+    "source": "pointgoal/SocialNav",
+    "environment": "pointgoal/SocialNav/.venv",
+    "weights": "pointgoal/SocialNav/.weights",
+    "modality": "RGB",
+    "goal": "point_goal",
+    "output": "trajectory",
+    "task_type": "pointgoal",
+    "project": "pointgoal/SocialNav",
+    "repository_url": "https://github.com/AMAP-EAI/SocialNav.git",
+    "weights_directory": "pointgoal/SocialNav/.weights",
+    "revision": "b958f0683521a024d14d183593750bddac7f75b5",
+    "python_paths": [
+      "transformers/src",
+      "src",
+      ""
+    ],
+    "weights_url": "https://huggingface.co/zjuSekineko/SocialNav-Qwen2.5-VL-SAFE-GRPO",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.35.1",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "flowpilot-dst": {
+    "name": "FlowPilot-DST",
+    "source": "pointgoal/FlowPilot-DST",
+    "environment": "pointgoal/FlowPilot-DST/.venv",
+    "weights": "pointgoal/FlowPilot-DST/.weights",
+    "modality": "RGB+Ego",
+    "goal": "point_goal_or_route",
+    "output": "trajectory_and_velocity",
+    "task_type": "pointgoal",
+    "project": "pointgoal/FlowPilot-DST",
+    "repository_url": "https://github.com/VAIL-UCLA/FlowPilot.git",
+    "weights_directory": "pointgoal/FlowPilot-DST/.weights",
+    "revision": "b2085801f34eb55c66f141ecbc46f93483aa172e",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://huggingface.co/UCLA-VAIL/Visual-Navigation-Model-Checkpoints",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "navid": {
+    "name": "NaVid",
+    "source": "vln/NaVid",
+    "environment": "vln/NaVid/.venv",
+    "weights": "vln/NaVid/.weights/navid-7b-full-224-video-fps-1-grid-2-r2r-rxr-training-split",
+    "modality": "RGB",
+    "goal": "language_instruction",
+    "output": "discrete_action",
+    "task_type": "vln",
+    "project": "vln/NaVid",
+    "repository_url": "https://github.com/jzhzhang/NaVid-VLN-CE.git",
+    "weights_directory": "vln/NaVid/.weights",
+    "revision": "ce2f804a43fb23f1d52431ec24be1acf74c3f4f4",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://huggingface.co/Jzzhang/NaVid",
+    "python": "3.8.20",
+    "packages": {
+      "torch": "2.0.1",
+      "torchvision": "0.15.2",
+      "transformers": "4.31.0",
+      "numpy": "1.23.5",
+      "opencv-python": "4.8.1.78"
+    }
+  },
+  "uni-navid": {
+    "name": "Uni-NaVid",
+    "source": "vln/Uni-NaVid",
+    "environment": "vln/Uni-NaVid/.venv",
+    "weights": "vln/Uni-NaVid/.weights/uninavid-7b-full-224-video-fps-1-grid-2",
+    "modality": "RGB",
+    "goal": "language_instruction",
+    "output": "action_chunk",
+    "task_type": "vln",
+    "project": "vln/Uni-NaVid",
+    "repository_url": "https://github.com/jzhzhang/Uni-NaVid.git",
+    "weights_directory": "vln/Uni-NaVid/.weights",
+    "revision": "79ef5ea3fea14c205342d1ab070563d84c7a966a",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://huggingface.co/Jzzhang/Uni-NaVid",
+    "python": "3.8.20",
+    "packages": {
+      "torch": "2.0.1",
+      "torchvision": "0.15.2",
+      "transformers": "4.31.0",
+      "numpy": "1.23.5",
+      "opencv-python": "4.8.1.78"
+    }
+  },
+  "navila": {
+    "name": "NaVILA",
+    "source": "vln/NaVILA",
+    "environment": "vln/NaVILA/.venv",
+    "weights": "vln/NaVILA/.weights",
+    "modality": "RGB",
+    "goal": "language_instruction",
+    "output": "language_motion_command",
+    "task_type": "vln",
+    "project": "vln/NaVILA",
+    "repository_url": "https://github.com/AnjieCheng/NaVILA.git",
+    "weights_directory": "vln/NaVILA/.weights",
+    "revision": "76b98f233dd0fff05dfcd69435eec6740febff9d",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://huggingface.co/a8cheng/navila-llama3-8b-8f",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "4.37.2",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "streamvln": {
+    "name": "StreamVLN",
+    "source": "vln/StreamVLN",
+    "environment": "vln/StreamVLN/.venv",
+    "weights": "vln/StreamVLN/.weights",
+    "modality": "RGB",
+    "goal": "language_instruction",
+    "output": "action_chunk",
+    "task_type": "vln",
+    "project": "vln/StreamVLN",
+    "repository_url": "https://github.com/InternRobotics/StreamVLN.git",
+    "weights_directory": "vln/StreamVLN/.weights",
+    "revision": "e48f6ff7e9201d93aae003e8f64b04c00cec13bc",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://huggingface.co/mengwei0427/StreamVLN_Video_qwen_1_5_r2r_rxr_envdrop_scalevln_v1_3",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "4.45.1",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.5",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "internvla-n1": {
+    "name": "InternVLA-N1",
+    "source": "vln/InternVLA-N1",
+    "environment": "vln/InternVLA-N1/.venv",
+    "weights": "vln/InternVLA-N1/.weights",
+    "modality": "RGB-D",
+    "goal": "language_instruction",
+    "output": "trajectory",
+    "task_type": "vln",
+    "project": "vln/InternVLA-N1",
+    "repository_url": "https://github.com/InternRobotics/InternNav.git",
+    "weights_directory": "vln/InternVLA-N1/.weights",
+    "revision": "7a5c62400ac45b313d9b709c740b64191556a242",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://huggingface.co/InternRobotics/InternVLA-N1",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "4.51.0",
+      "diffusers": "0.33.1",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "dualvln": {
+    "name": "DualVLN",
+    "source": "vln/DualVLN",
+    "environment": "vln/DualVLN/.venv",
+    "weights": "vln/DualVLN/.weights",
+    "modality": "RGB-D (released agent)",
+    "goal": "language_instruction",
+    "output": "trajectory",
+    "task_type": "vln",
+    "project": "vln/DualVLN",
+    "repository_url": "https://github.com/InternRobotics/InternNav.git",
+    "weights_directory": "vln/DualVLN/.weights",
+    "revision": "7a5c62400ac45b313d9b709c740b64191556a242",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://huggingface.co/InternRobotics/InternVLA-N1-DualVLN",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "4.51.0",
+      "diffusers": "0.33.1",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "lightnav-0": {
+    "name": "LightNav-0",
+    "source": "vln/LightNav-0",
+    "environment": "vln/LightNav-0/.venv",
+    "weights": "vln/LightNav-0/.weights",
+    "modality": "RGB",
+    "goal": "language_instruction",
+    "output": "SE2_waypoints",
+    "task_type": "vln",
+    "project": "vln/LightNav-0",
+    "repository_url": "https://github.com/lightorigins/LightNav-0.git",
+    "weights_directory": "vln/LightNav-0/.weights",
+    "revision": "3015508b70fb6e30bbd66701e94c9b916dcb8df8",
+    "python_paths": [
+      "src"
+    ],
+    "weights_url": "https://huggingface.co/LightOriginsHQ/LightNav-0",
+    "python": "3.11.16",
+    "packages": {
+      "torch": "2.10.0",
+      "torchvision": "0.25.0",
+      "transformers": "5.8.0",
+      "numpy": "2.2.6",
+      "opencv-python-headless": "5.0.0.93"
+    }
+  },
+  "navgpt-vla": {
+    "name": "NavGPT-VLA",
+    "source": "vln/NavGPT-VLA",
+    "environment": "vln/NavGPT-VLA/.venv",
+    "weights": "vln/NavGPT-VLA/.weights",
+    "modality": "RGB",
+    "goal": "language_instruction",
+    "output": "trajectory",
+    "task_type": "vln",
+    "project": "vln/NavGPT-VLA",
+    "repository_url": "https://github.com/metacognitionai/NavGPT-3.git",
+    "weights_directory": "vln/NavGPT-VLA/.weights",
+    "revision": "f71232985b8a2edd2e2b57cc751f679c2f2b51b7",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://huggingface.co/Metacognition-AI/NavGPT3-8B",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "navida": {
+    "name": "NaVIDA",
+    "source": "vln/NaVIDA",
+    "environment": "vln/NaVIDA/.venv",
+    "weights": "vln/NaVIDA/.weights",
+    "modality": "RGB",
+    "goal": "language_instruction",
+    "output": "action_chunk",
+    "task_type": "vln",
+    "project": "vln/NaVIDA",
+    "repository_url": "https://github.com/waynechu1021/NAVIDA.git",
+    "weights_directory": "vln/NaVIDA/.weights",
+    "revision": "b86316a78a2865c80b445ed5a8fcc08fc0243dfb",
+    "python_paths": [
+      "src"
+    ],
+    "weights_url": "https://huggingface.co/waynechu/NaVIDA",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "4.50.3",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "awarevln": {
+    "name": "AwareVLN",
+    "source": "vln/AwareVLN",
+    "environment": "vln/AwareVLN/.venv",
+    "weights": "vln/AwareVLN/.weights/awarevln",
+    "modality": "RGB",
+    "goal": "language_instruction",
+    "output": "reasoning_and_action",
+    "task_type": "vln",
+    "project": "vln/AwareVLN",
+    "repository_url": "https://github.com/GWxuan/AwareVLN.git",
+    "weights_directory": "vln/AwareVLN/.weights",
+    "revision": "8f14eb8450cdd14ff4e3ba1ea04824255121e6be",
+    "python_paths": [
+      ""
+    ],
+    "weights_url": "https://huggingface.co/gwx22/AwareVLN-ck",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "4.37.2",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "janusvln": {
+    "name": "JanusVLN",
+    "source": "vln/JanusVLN",
+    "environment": "vln/JanusVLN/.venv",
+    "weights": "vln/JanusVLN/.weights",
+    "modality": "RGB",
+    "goal": "language_instruction",
+    "output": "action_chunk",
+    "task_type": "vln",
+    "project": "vln/JanusVLN",
+    "repository_url": "https://github.com/MIV-XJTU/JanusVLN.git",
+    "weights_directory": "vln/JanusVLN/.weights",
+    "revision": "8cfe3129f7af4ca276bd5e38f1fae7e5367a09ec",
+    "python_paths": [
+      "src"
+    ],
+    "weights_url": "https://huggingface.co/misstl/JanusVLN_Extra",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "4.50.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "omninav": {
+    "name": "OmniNav",
+    "source": "vln/OmniNav",
+    "environment": "vln/OmniNav/.venv",
+    "weights": "vln/OmniNav/.weights",
+    "modality": "RGB",
+    "goal": "language_or_point_or_object_goal",
+    "output": "continuous_waypoints",
+    "task_type": "vln",
+    "project": "vln/OmniNav",
+    "repository_url": "https://github.com/amap-cvlab/OmniNav.git",
+    "weights_directory": "vln/OmniNav/.weights",
+    "revision": "e8b485953c6555e841a3283c3e3a4f7d8d0f24c3",
+    "python_paths": [
+      "train_code"
+    ],
+    "weights_url": "https://huggingface.co/chongchongjj/OmniNav_Flow",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.5.2",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  },
+  "flux": {
+    "name": "FLUX",
+    "source": "pointgoal/FLUX",
+    "environment": "pointgoal/FLUX/.venv",
+    "weights": "pointgoal/FLUX/checkpoints/flux_v1.ckpt",
+    "modality": "RGB-D",
+    "goal": "point_goal",
+    "output": "trajectory",
+    "task_type": "pointgoal",
+    "project": "pointgoal/FLUX",
+    "weights_directory": "pointgoal/FLUX/checkpoints",
+    "repository_url": "https://github.com/Zeying-Gong/FLUX",
+    "revision": "21898204e68d97e06dadfc391acba3effd12847d",
+    "python_paths": [],
+    "weights_url": "https://huggingface.co/zgong313/FLUX",
+    "python": "3.12.0",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "torchvision": "0.28.0+cu130",
+      "transformers": "5.17.0",
+      "diffusers": "0.40.0",
+      "numpy": "2.3.5",
+      "opencv-python": "5.0.0.93",
+      "onnxruntime": "1.29.0"
+    }
+  }
+}

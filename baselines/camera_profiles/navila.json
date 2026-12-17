@@ -1,0 +1,66 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "navila",
+  "profile_id": "navila-released-camera-v1",
+  "task_type": "vln",
+  "checkpoint": "vln/NaVILA/.weights",
+  "source_basis": "official_evaluator",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "vln/NaVILA/evaluation/habitat_extensions/config/vlnce_task.yaml",
+      "commit": "76b98f233dd0fff05dfcd69435eec6740febff9d",
+      "url": "https://github.com/AnjieCheng/NaVILA/blob/76b98f233dd0fff05dfcd69435eec6740febff9d/evaluation/habitat_extensions/config/vlnce_task.yaml"
+    },
+    {
+      "url": "https://github.com/facebookresearch/habitat-lab/blob/v0.1.7/habitat/config/default.py",
+      "tag": "v0.1.7"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.0,
+          0.0,
+          1.25
+        ],
+        "yaw_left_deg": 0.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 512,
+        "height": 512,
+        "K": [
+          [
+            256.00000000000006,
+            0.0,
+            256.0
+          ],
+          [
+            0.0,
+            256.00000000000006,
+            256.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": null
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [
+    "RGB is consumed by the model; auxiliary simulator depth is not sent to this RGB-only model."
+  ],
+  "backend_parameters": {},
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}

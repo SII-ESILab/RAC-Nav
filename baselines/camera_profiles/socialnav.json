@@ -1,0 +1,71 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "socialnav",
+  "profile_id": "socialnav-released-camera-v1",
+  "task_type": "pointgoal",
+  "checkpoint": "pointgoal/SocialNav/.weights",
+  "source_basis": "official_first_party_benchmark",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "commit": "2a0aefb56f1e2d315bba924239e9e8ad9dca9d92",
+      "url": "https://github.com/amap-cvlab/ABot-Navigation/blob/2a0aefb56f1e2d315bba924239e9e8ad9dca9d92/abotn_evaluator/render_client.py"
+    },
+    {
+      "commit": "2a0aefb56f1e2d315bba924239e9e8ad9dca9d92",
+      "url": "https://github.com/amap-cvlab/ABot-Navigation/blob/2a0aefb56f1e2d315bba924239e9e8ad9dca9d92/abotn_evaluator/point_goal/runner.py"
+    },
+    {
+      "path": "pointgoal/SocialNav/README.md",
+      "commit": "b958f0683521a024d14d183593750bddac7f75b5",
+      "url": "https://github.com/AMAP-EAI/SocialNav/blob/b958f0683521a024d14d183593750bddac7f75b5/README.md"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.0,
+          0.0,
+          0.65
+        ],
+        "yaw_left_deg": 0.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 720,
+        "height": 640,
+        "K": [
+          [
+            252.075,
+            0.0,
+            360.0
+          ],
+          [
+            0.0,
+            252.075,
+            320.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": null
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [
+    "Official SocialNav repository publishes no fixed training intrinsics/extrinsics.",
+    "Use the camera default in the upgraded ABot-Navigation benchmark explicitly linked by the SocialNav authors; model receives its front-view history."
+  ],
+  "backend_parameters": {},
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}

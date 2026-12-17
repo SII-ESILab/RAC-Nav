@@ -1,0 +1,10 @@
+{
+  "version": "vln_instruction_arrival_v2",
+  "distance_to": "navigation_stop_anchor_xy",
+  "radius_m": {"indoor": 2.0, "outdoor": 3.0, "boundary": 2.0, "mixed": 2.0},
+  "mixed_rule": "Use a fixed 2 m horizontal radius for mixed scenes.",
+  "final_visibility_required": false,
+  "minimum_visible_pixels": 16,
+  "maximum_trace_gap_s": 0.25,
+  "rule_reminder": "Respect the publicly stated local access rules and visible signs. Give people space; wait or make a local detour when needed."
+}

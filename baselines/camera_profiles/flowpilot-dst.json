@@ -1,0 +1,74 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "flowpilot-dst",
+  "profile_id": "flowpilot-dst-released-camera-v1",
+  "task_type": "pointgoal",
+  "checkpoint": "pointgoal/FlowPilot-DST/.weights",
+  "source_basis": "official_camera_calibration",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "pointgoal/FlowPilot-DST/README.md",
+      "commit": "b2085801f34eb55c66f141ecbc46f93483aa172e",
+      "url": "https://github.com/VAIL-UCLA/FlowPilot/blob/b2085801f34eb55c66f141ecbc46f93483aa172e/README.md"
+    },
+    {
+      "path": "pointgoal/FlowPilot-DST/examples/render_clips.py",
+      "commit": "b2085801f34eb55c66f141ecbc46f93483aa172e",
+      "url": "https://github.com/VAIL-UCLA/FlowPilot/blob/b2085801f34eb55c66f141ecbc46f93483aa172e/examples/render_clips.py"
+    }
+  ],
+  "observation_dt_s": 0.05,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.38,
+          0.0,
+          0.456
+        ],
+        "yaw_left_deg": 0.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "opencv_fisheye",
+        "width": 384,
+        "height": 216,
+        "K": [
+          [
+            160.6,
+            0.0,
+            192.0
+          ],
+          [
+            0.0,
+            160.6,
+            108.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "D": [
+          -0.027864114,
+          0.002959364,
+          0.0,
+          0.0
+        ]
+      },
+      "depth": null
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [
+    "Use official model-input KB4 calibration (384x216), equivalent optical view to 1920x1080 at fx=fy=803.",
+    "Camera samples at 20 Hz, 0.456 m above ground, 0.38 m ahead as in the official projection visualizer."
+  ],
+  "backend_parameters": {},
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}

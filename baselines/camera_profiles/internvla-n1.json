@@ -1,0 +1,90 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "internvla-n1",
+  "profile_id": "internvla-n1-released-camera-v1",
+  "task_type": "vln",
+  "checkpoint": "vln/InternVLA-N1/.weights",
+  "source_basis": "official_evaluator",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "vln/InternVLA-N1/scripts/eval/configs/vln_r2r.yaml",
+      "commit": "7a5c62400ac45b313d9b709c740b64191556a242",
+      "url": "https://github.com/InternRobotics/InternNav/blob/7a5c62400ac45b313d9b709c740b64191556a242/scripts/eval/configs/vln_r2r.yaml"
+    },
+    {
+      "url": "https://github.com/facebookresearch/habitat-lab/blob/v0.2.4/habitat-lab/habitat/config/default_structured_configs.py",
+      "tag": "v0.2.4"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.0,
+          0.0,
+          1.25
+        ],
+        "yaw_left_deg": 0.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 640,
+        "height": 480,
+        "K": [
+          [
+            388.1910413097385,
+            0.0,
+            320.0
+          ],
+          [
+            0.0,
+            388.1910413097385,
+            240.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": {
+        "projection": "pinhole",
+        "width": 640,
+        "height": 480,
+        "K": [
+          [
+            388.1910413097385,
+            0.0,
+            320.0
+          ],
+          [
+            0.0,
+            388.1910413097385,
+            240.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "min_m": 0.0,
+        "max_m": 10.0,
+        "unit": "meters",
+        "semantics": "distance_to_image_plane",
+        "range_policy": "clip"
+      }
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [],
+  "backend_parameters": {},
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}

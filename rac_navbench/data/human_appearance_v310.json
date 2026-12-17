@@ -1,0 +1,24 @@
+{
+  "package": "UnrealZoo_UE5_7_Linux_v3.1.0",
+  "meshes": {
+    "1": "/Game/HumanCharacter/walkman/CH_rebel_01_f.CH_rebel_01_f",
+    "2": "/Game/HumanCharacter/man/CH_man.CH_man",
+    "3": "/Game/HumanCharacter/Girl_01/meshes/girl_01_a.girl_01_a",
+    "4": "/Game/HumanCharacter/Girl_01/meshes/girl_01_i.girl_01_i",
+    "5": "/Game/HumanCharacter/Girl_01/meshes/girl_01_e.girl_01_e",
+    "6": "/Game/HumanCharacter/Girl_01/meshes/girl_01_f.girl_01_f",
+    "7": "/Game/HumanCharacter/Businessmen/Man_In_Suit/Meshes/Man_in_Jaket.Man_in_Jaket",
+    "8": "/Game/HumanCharacter/Businessmen/Man_In_Suit/Meshes/Man_in_Jaket_NoGlass.Man_in_Jaket_NoGlass",
+    "9": "/Game/HumanCharacter/Businessmen/Man_In_Polo/Meshes/Man_In_Polo.Man_In_Polo",
+    "10": "/Game/HumanCharacter/Businessmen/Man_In_Polo/Meshes/Man_In_Polo_Glasses.Man_In_Polo_Glasses",
+    "11": "/Game/HumanCharacter/Businessmen/Man_in_Shirt/Meshes/Man_In_Shirt.Man_In_Shirt",
+    "12": "/Game/HumanCharacter/Businessmen/Man_in_Shirt/Meshes/Man_In_Shirt_Suit.Man_In_Shirt_Suit",
+    "13": "/Game/HumanCharacter/Businessmen/Man_in_Shirt/Meshes/Man_In_Shirt_Vest.Man_In_Shirt_Vest",
+    "14": "/Game/HumanCharacter/Businessmen/Man_In_Suit/Meshes/Man_in_ShortGolf.Man_in_ShortGolf",
+    "15": "/Game/HumanCharacter/Businessmen/Man_In_Suit/Meshes/Man_in_ShortGolf_NoGlass.Man_in_ShortGolf_NoGlass",
+    "16": "/Game/HumanCharacter/Businessmen/Man_In_Suit_Hat/Meshes/Man_in_Suit_Hat_Golf.Man_in_Suit_Hat_Golf",
+    "17": "/Game/HumanCharacter/Businessmen/Man_In_Suit_Hat/Meshes/Man_in_Suit_NoHat_Golf.Man_in_Suit_NoHat_Golf",
+    "18": "/Game/HumanCharacter/Businessmen/Man_In_Suit_Hat/Meshes/Man_in_Suit_NoHat_Jaket.Man_in_Suit_NoHat_Jaket",
+    "19": "/Game/HumanCharacter/Businessmen/Man_In_Suit_Hat/Meshes/Man_in_Suit_NoHat_ShortGolf.Man_in_Suit_NoHat_ShortGolf"
+  }
+}

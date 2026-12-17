@@ -1,0 +1,159 @@
+{
+  "version": "release_map_rgb_v1",
+  "maps": {
+    "AsianMedivalCity": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "Brass_Gardens": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": -1
+      }
+    },
+    "Cabin_Lake": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "CommandCenter": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": -1
+      }
+    },
+    "ContainerYard_Day": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "Demo_Roof": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "DowntownWest": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": 0
+      }
+    },
+    "EnglishCollege": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "Greek_Island": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "Hospital": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "Hotel_Corridor": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": -1
+      }
+    },
+    "JapanTrainStation_Optimised": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": 0
+      }
+    },
+    "Map_ChemicalPlant_1": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "ModularBuilding": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": 0
+      }
+    },
+    "ModularNeighborhood": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": -1
+      }
+    },
+    "ModularSciFiSeason1": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": -1
+      }
+    },
+    "Old_Factory_01": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "Old_Town": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": -1
+      }
+    },
+    "PostSoviet_Village": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "QA_Holding_Cells_A": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "RussianWinterTownDemo01": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "SchoolGymDay": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "Storagehouse": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": -1
+      }
+    },
+    "SuburbNeighborhood_Day_dooropen": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": -1
+      }
+    },
+    "SwimmingPool": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": -1
+      }
+    },
+    "Tokyo": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "UltimateFarming": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "UndergroundParking": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": -1,
+        "disable_fog": true
+      }
+    },
+    "UniversityClassroom": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "Venice": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1",
+      "exposure_offset_ev": 1
+    },
+    "VictorianTrainStation": {
+      "rgb_capture_profile": "release_mvrc_rgb_v1"
+    },
+    "supermarket": {
+      "rgb_capture_profile": "release_histogram_rgb_v1",
+      "rgb_profile": {
+        "version": "map_rgb_sensor_v2",
+        "exposure_bias": -1
+      }
+    }
+  }
+}

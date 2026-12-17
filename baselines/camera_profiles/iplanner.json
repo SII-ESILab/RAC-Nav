@@ -1,0 +1,84 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "iplanner",
+  "profile_id": "iplanner-released-camera-v1",
+  "task_type": "pointgoal",
+  "checkpoint": "pointgoal/iPlanner/.weights/plannernet.pt",
+  "source_basis": "official_referenced_simulator",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "commit": "c2b71e206da7a171c76c50945d6cb4f3518fdeb9",
+      "url": "https://github.com/HongbiaoZ/autonomous_exploration_development_environment/blob/c2b71e206da7a171c76c50945d6cb4f3518fdeb9/src/vehicle_simulator/urdf/camera.urdf.xacro"
+    },
+    {
+      "commit": "c2b71e206da7a171c76c50945d6cb4f3518fdeb9",
+      "url": "https://github.com/HongbiaoZ/autonomous_exploration_development_environment/blob/c2b71e206da7a171c76c50945d6cb4f3518fdeb9/src/vehicle_simulator/src/vehicleSimulator.cpp"
+    },
+    {
+      "path": "pointgoal/iPlanner/README.md",
+      "commit": "4a8d823ff9d09c3f626b727e7e00484b38f80d49",
+      "url": "https://github.com/leggedrobotics/iPlanner/blob/4a8d823ff9d09c3f626b727e7e00484b38f80d49/README.md"
+    },
+    {
+      "path": "pointgoal/iPlanner/config/vehicle_sim.yaml",
+      "commit": "4a8d823ff9d09c3f626b727e7e00484b38f80d49",
+      "url": "https://github.com/leggedrobotics/iPlanner/blob/4a8d823ff9d09c3f626b727e7e00484b38f80d49/config/vehicle_sim.yaml"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.0,
+          0.0,
+          0.75
+        ],
+        "yaw_left_deg": 0.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": null,
+      "depth": {
+        "projection": "pinhole",
+        "width": 640,
+        "height": 360,
+        "K": [
+          [
+            205.46963709898583,
+            0.0,
+            320.0
+          ],
+          [
+            0.0,
+            205.46963709898583,
+            180.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "min_m": 0.1,
+        "max_m": 10.0,
+        "unit": "meters",
+        "semantics": "distance_to_image_plane",
+        "range_policy": "zero"
+      }
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [
+    "iPlanner README refers to the CMU RGB-D simulator; the current official branch name uses hyphens (noetic-rgbd-camera).",
+    "Gazebo camera is centred on vehicle X/Y, at vehicleHeight=0.75 m; HFOV is 2.0 radians."
+  ],
+  "backend_parameters": {
+    "sensor_offset_x": 0.0,
+    "sensor_offset_y": 0.0
+  },
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}

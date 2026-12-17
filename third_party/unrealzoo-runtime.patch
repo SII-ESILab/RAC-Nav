@@ -1,0 +1,597 @@
+diff --git a/gym_unrealcv/envs/agent/character.py b/gym_unrealcv/envs/agent/character.py
+index ffad364..da1f74a 100644
+--- a/gym_unrealcv/envs/agent/character.py
++++ b/gym_unrealcv/envs/agent/character.py
+@@ -4,17 +4,35 @@ import math
+ import time
+ import json
+ import os
++import queue
+ import re
+ from io import BytesIO
+ import PIL.Image
+ from gym_unrealcv.envs.utils import misc
++
++
++class UnrealCVBatchResponseError(RuntimeError):
++    """Raised when an UnrealCV batch response cannot be decoded safely."""
++
++
+ class Character_API(UnrealCv_API):
+     def __init__(self, port=9000, ip='127.0.0.1', resolution=(160, 120), comm_mode='tcp'):
+-        super(Character_API, self).__init__(port=port, ip=ip, resolution=resolution, mode=comm_mode)
++        try:
++            super(Character_API, self).__init__(port=port, ip=ip, resolution=resolution, mode=comm_mode)
++        except Exception:
++            client = getattr(self, 'client', None)
++            if client is not None:
++                client.disconnect()
++            raise
+         self.obstacles = []
+         self.targets = []
+         self.img_color = np.zeros((resolution[1], resolution[0], 3))
+         self.img_depth = np.zeros((resolution[1], resolution[0], 1))
++        # Explicit UE-side batching is opt-in.  Ordinary UnrealZoo tasks retain
++        # the upstream Python list-batch behavior unless a caller enables this.
++        self.use_explicit_vbatch = False
++        self.explicit_vbatch_count = 0
++        self.explicit_vbatch_command_count = 0
+         self.animation_dict = {
+             'stand': self.set_standup,
+             'jump': self.set_jump,
+@@ -25,6 +43,53 @@ class Character_API(UnrealCv_API):
+             'pickup': self.set_pickup,
+             'drop': self.drop_body,
+         }
++
++    def get_camera_config(self, timeout_s=60.0):
++        """Wait for a stable, readable camera registry on the existing socket.
++
++        The listener can become ready before level cameras are registered.
++        The registry returns CID names, not numeric indices.
++        """
++        started = time.monotonic()
++        deadline = started + timeout_s
++        attempts = 0
++        last_error = None
++        def request(command):
++            remaining = deadline - time.monotonic()
++            if remaining <= 0:
++                raise TimeoutError('camera readiness deadline exceeded')
++            response = self.client.request(command, timeout=min(5., remaining))
++            if not isinstance(response, str) or response.lower().startswith('error'):
++                raise ValueError(f'{command}: {response!r}')
++            return response
++        while True:
++            attempts += 1
++            try:
++                names = request('vget /cameras').split()
++                if not names:
++                    raise ValueError('camera registry is empty')
++                cameras = {}
++                for camera_id, camera_name in enumerate(names):
++                    fields = {}
++                    for field, size in [('location', 3), ('rotation', 3), ('fov', 1)]:
++                        values = [float(value) for value in request(
++                            f'vget /camera/{camera_name}/{field}').split()]
++                        if len(values) != size or not all(math.isfinite(value) for value in values):
++                            raise ValueError(f'camera {camera_id} has invalid {field}')
++                        fields[field] = values[0] if size == 1 else values
++                    cameras[camera_id] = fields
++                if names != request('vget /cameras').split():
++                    raise ValueError('camera registry changed during initialization')
++                self.camera_readiness = {'attempts': attempts, 'camera_names': names,
++                                         'wait_s': time.monotonic() - started}
++                return cameras
++            except (ValueError, TimeoutError) as error:
++                if not isinstance(error, TimeoutError) or last_error is None:
++                    last_error = error
++                if time.monotonic() >= deadline:
++                    raise TimeoutError(f'UnrealCV cameras not ready after {timeout_s:g}s: {last_error}') from error
++                time.sleep(min(.1, max(0., deadline - time.monotonic())))
++
+     def config_ue(self, resolution=(320, 240), quality=1, disable_all_screen_messages=True, Lumen=False):
+         """
+         Configure Unreal Engine settings.
+@@ -36,17 +101,29 @@ class Character_API(UnrealCv_API):
+         """
+         self.check_connection()
+         [w, h] = resolution
+-        self.client.request(f'vrun setres {w}x{h}w', -1)  # set resolution of the display window
++        commands = [f'vrun setres {w}x{h}w']
+         if disable_all_screen_messages:
+-            self.client.request('DisableAllScreenMessages', -1)  # disable all screen messages
+-        if quality > 0:
+-            self.client.request(f'vrun sg.ShadowQuality {quality}', -1)  # set shadow quality to low
+-            self.client.request(f'vrun sg.TextureQuality {quality}', -1)  # set texture quality to low
+-            self.client.request(f'vrun sg.EffectsQuality {quality}', -1)  # set effects quality to low
++            commands.append('vrun DisableAllScreenMessages')
++        if quality >= 0:
++            commands.extend((
++                f'vrun sg.ShadowQuality {quality}',
++                f'vrun sg.TextureQuality {quality}',
++                f'vrun sg.EffectsQuality {quality}',
++            ))
+         if Lumen:
+-            self.client.request('vset /camera/1/illumination Lumen', -1)
+-            self.client.request('vset /camera/1/reflection Lumen', -1)
+-        time.sleep(0.1)
++            commands.extend((
++                'vset /camera/1/illumination Lumen',
++                'vset /camera/1/reflection Lumen',
++            ))
++        # Wait for each setting so the first spawn/capture cannot run before
++        # the requested render configuration has actually been applied.
++        for command in commands:
++            response = self.client.request(command, timeout=30)
++            if response is None or str(response).lstrip().lower().startswith('error'):
++                raise RuntimeError(
++                    f'Failed to configure Unreal Engine: '
++                    f'command={command!r}, response={response!r}'
++                )
+     def init_mask_color(self, targets=None):
+         if targets == 'all':
+             self.targets = self.get_objects()
+@@ -86,6 +163,67 @@ class Character_API(UnrealCv_API):
+             state = self.get_pose() # fake pose
+         return state
+ 
++    def get_depth(self, cam_id, inverse=False, return_cmd=False, show=False):
++        """Use the same Linux TCP depth contract for single and batch reads."""
++        if os.name == 'nt':
++            return super().get_depth(cam_id, inverse, return_cmd, show)
++        command = f'vget /camera/{cam_id}/depth npy'
++        if return_cmd:
++            return command
++        depth = self.decoder.decode_depth(self.client.request(command), inverse)
++        if show:
++            import cv2
++            cv2.imshow('image', depth / depth.max())
++        return depth
++
++    def get_image(self, cam_id, viewmode, mode='bmp', return_cmd=False, show=False, inverse=False):
++        """Avoid Windows shared-memory descriptors on Linux single captures."""
++        if os.name == 'nt':
++            return super().get_image(cam_id, viewmode, mode, return_cmd, show, inverse)
++        if viewmode == 'depth':
++            return self.get_depth(cam_id, inverse=inverse, return_cmd=return_cmd, show=show)
++        command = f'vget /camera/{cam_id}/{viewmode} {mode}'
++        if return_cmd:
++            return command
++        image = self.decoder.decode_img(self.client.request(command), mode, inverse)
++        if show:
++            import cv2
++            cv2.imshow('image_' + viewmode, image)
++            cv2.waitKey(1)
++        return image
++
++    def get_img_batch(self, cam_info):
++        """Keep Linux multi-camera capture in one TCP batch.
++
++        unrealcv 1.3.x automatically replaces supported image commands with
++        Windows named-shared-memory commands. On Linux those commands cannot
++        be decoded by the high-level client, and its shared-command batch path
++        is serialized. Explicit TCP commands preserve the existing Gym batch
++        contract until the dependency gains native POSIX shared-memory support.
++        """
++        if os.name == 'nt':
++            return super().get_img_batch(cam_info)
++
++        commands = []
++        entries = []
++        for cam_id, viewmodes in cam_info.items():
++            for viewmode, options in viewmodes.items():
++                mode = 'npy' if viewmode == 'depth' else options['mode']
++                commands.append(f'vget /camera/{cam_id}/{viewmode} {mode}')
++                entries.append((cam_id, viewmode, mode, options['inverse']))
++
++        responses = self.client.request(commands)
++        if len(responses) != len(entries):
++            raise RuntimeError(
++                f'Image batch returned {len(responses)} responses for '
++                f'{len(entries)} commands'
++            )
++        for response, (cam_id, viewmode, mode, inverse) in zip(responses, entries):
++            cam_info[cam_id][viewmode]['img'] = self.decoder.decode_img(
++                response, mode, inverse
++            )
++        return cam_info
++
+     def get_pose(self, cam_id, newest=True):
+         """
+         Get the pose of the specified camera.
+@@ -409,8 +547,23 @@ class Character_API(UnrealCv_API):
+                     f'vset /object/{obj_name}/location {x} {y} {z}',
+                     f'vset /object/{obj_name}/rotation {pitch} {yaw} {roll}',
+                     ]
+-       
+-        self.client.request(cmd, -1)
++        # The spawned actor registers its attached camera during the spawn
++        # request.  Do not queue the whole lifecycle asynchronously: callers
++        # query /cameras immediately after this method returns, which races the
++        # server and can leave that query waiting behind actor initialization.
++        for command in cmd:
++            try:
++                response = self.client.request(command, timeout=30)
++            except Exception as exc:
++                raise RuntimeError(
++                    f'Failed to initialize spawned actor {obj_name!r}: '
++                    f'command={command!r}, exception={type(exc).__name__}: {exc}'
++                ) from exc
++            if response is None or str(response).lstrip().lower().startswith('error'):
++                raise RuntimeError(
++                    f'Failed to initialize spawned actor {obj_name!r}: '
++                    f'command={command!r}, response={response!r}'
++                )
+         return obj_name
+ 
+     def set_cam(self, obj, loc=[0, 30, 70], rot=[0, 0, 0], return_cmd=False):
+@@ -549,7 +702,86 @@ class Character_API(UnrealCv_API):
+         res = self.client.request(cmd, -1)
+         return res
+ 
+-    def get_pose_img_batch(self, objs_list, cam_ids, img_flag=[False, True, False, False]):
++    def request_explicit_vbatch(self, commands, *, context='UnrealCV batch', timeout=20):
++        """Execute a non-empty command list through UnrealCV's ``vbatchN``.
++
++        Recent clients expose the raw send/receive queues.  In that case the
++        marker and all children are sent in one TCP burst, so waiting for the
++        marker cannot introduce a separate game-thread boundary.  The fallback
++        keeps small test doubles and older clients usable.
++        """
++        if not isinstance(commands, list) or not commands:
++            raise ValueError('explicit vbatch requires a non-empty command list')
++        marker_command = f'vbatch{len(commands)}'
++        client = self.client
++        raw_protocol = all(hasattr(client, name) for name in (
++            'send', 'send_message_id', 'recv_num_q', 'recv_data_q'))
++        if raw_protocol:
++            # Capability-template warnings scan the entire server registry and
++            # can take tens of milliseconds per child, breaking the burst.
++            # The marker and every server reply are validated below instead.
++            for command in (marker_command, *commands):
++                message = command if isinstance(command, bytes) else command.encode('utf-8')
++                payload = b'%d:%s' % (client.send_message_id, message)
++                if not client.send(payload):
++                    raise RuntimeError(f'{context}: failed to send pipelined vbatch')
++                client.send_message_id += 1
++            client.recv_num_q.put(-(len(commands) + 1))
++            responses = []
++            for _ in range(len(commands) + 1):
++                try:
++                    response = client.recv_data_q.get(timeout=timeout)
++                except queue.Empty as err:
++                    raise RuntimeError(f'{context}: pipelined vbatch timed out') from err
++                if isinstance(response, Exception):
++                    raise RuntimeError(f'{context}: pipelined vbatch failed: {response}') from response
++                responses.append(response)
++            marker, replies = responses[0], responses[1:]
++        else:
++            marker = client.request(marker_command, timeout=timeout)
++            replies = client.request(commands, timeout=timeout)
++        marker_text = marker.decode(errors='replace') if isinstance(marker, bytes) else str(marker)
++        if marker_text.strip().lower() != 'ok':
++            raise RuntimeError(
++                f'{context}: {marker_command} was not acknowledged: {marker!r}')
++        if not isinstance(replies, (list, tuple)) or len(replies) != len(commands):
++            actual = len(replies) if isinstance(replies, (list, tuple)) else 'invalid'
++            raise RuntimeError(
++                f'{context}: expected {len(commands)} responses, got {actual}')
++        for command, reply in zip(commands, replies):
++            if isinstance(reply, bytes):
++                failed = reply.lstrip()[:5].lower() == b'error'
++            else:
++                failed = str(reply).strip().lower().startswith('error')
++            if reply is None or failed:
++                raise RuntimeError(f'{context}: command failed for {command!r}: {reply!r}')
++        self.explicit_vbatch_count = getattr(self, 'explicit_vbatch_count', 0) + 1
++        self.explicit_vbatch_command_count = (
++            getattr(self, 'explicit_vbatch_command_count', 0) + len(commands))
++        self.last_explicit_vbatch = {
++            'context': str(context), 'commands': len(commands)}
++        return list(replies)
++
++    def request_command_batch(self, commands, *, context='UnrealCV batch', timeout=20):
++        """Use explicit vbatch only when the project caller opted into it."""
++        if not commands:
++            return []
++        if getattr(self, 'use_explicit_vbatch', False):
++            return self.request_explicit_vbatch(commands, context=context, timeout=timeout)
++        # Preserve upstream's list-request call shape on the default path.
++        return self.client.request(commands)
++
++    def batch_cmd(self, cmds, decoders, **kwargs):
++        responses = self.request_command_batch(cmds, context='Character_API.batch_cmd')
++        if decoders is None:
++            return responses
++        decoded = list(responses)
++        for index, response in enumerate(decoded):
++            decoded[index] = decoders[index](response, **kwargs)
++        return decoded
++
++    def get_pose_img_batch(self, objs_list, cam_ids, img_flag=[False, True, False, False],
++                           *, extra_commands=None, extra_decoders=None, return_extras=False):
+         # get pose and image of objects in objs_list from cameras in cam_ids
+         profile_enabled = False
+         t_total_start = time.perf_counter() if profile_enabled else 0.0
+@@ -567,9 +799,18 @@ class Character_API(UnrealCv_API):
+                 cmd_list.extend([self.get_cam_location(cam_id, return_cmd=True),
+                                  self.get_cam_rotation(cam_id, return_cmd=True)])
+             if use_color:
+-                cmd_list.append(self.get_image(cam_id, 'lit', 'bmp', return_cmd=True))
++                # unrealcv 1.3.x decodes named shared memory with the Windows-only
++                # mmap(tagname=...) API.  Keep Gym's Linux batch path on TCP; the
++                # feature demos that support POSIX /dev/shm use their own decoder.
++                if os.name == 'nt':
++                    cmd_list.append(self.get_image(cam_id, 'lit', 'bmp', return_cmd=True))
++                else:
++                    cmd_list.append(f'vget /camera/{cam_id}/lit bmp')
+             if use_mask:
+-                cmd_list.append(self.get_image(cam_id, 'object_mask', 'png', return_cmd=True))
++                if os.name == 'nt':
++                    cmd_list.append(self.get_image(cam_id, 'object_mask', 'png', return_cmd=True))
++                else:
++                    cmd_list.append(f'vget /camera/{cam_id}/object_mask png')
+             if use_depth:
+                 cmd_list.append(f'vget /camera/{cam_id}/depth npy')
+                 # cmd_list.append(self.get_image(cam_id, 'depth', 'bmp', return_cmd=True))
+@@ -580,26 +821,76 @@ class Character_API(UnrealCv_API):
+             ]
+             for cmd in cmd_list
+         ]
++        extra_commands = list(extra_commands or [])
++        if extra_decoders is None:
++            extra_decoders = [lambda value: value] * len(extra_commands)
++        else:
++            extra_decoders = list(extra_decoders)
++        if len(extra_decoders) != len(extra_commands):
++            raise ValueError('extra command/decoder length mismatch')
++        cmd_list.extend(extra_commands)
++        decoders.extend(extra_decoders)
+         t_batch_start = time.perf_counter() if profile_enabled else 0.0
+         t_request_ms = 0.0
+         t_decode_ms = 0.0
+-        try:
+-            if profile_enabled:
+-                # Expand batch_cmd into request+decode for detailed attribution.
+-                t_request_start = time.perf_counter()
+-                res_list = self.client.request(cmd_list)
+-                t_request_ms = (time.perf_counter() - t_request_start) * 1000.0
+-
+-                t_decode_start = time.perf_counter()
+-                if decoders is not None:
+-                    for i, res in enumerate(res_list):
+-                        res_list[i] = decoders[i](res)
+-                t_decode_ms = (time.perf_counter() - t_decode_start) * 1000.0
++        expected_responses = len(cmd_list)
++        res_list = None
++        for attempt in range(1, 3):
++            try:
++                t_request_start = time.perf_counter() if profile_enabled else 0.0
++                raw_responses = self.request_command_batch(
++                    cmd_list, context='Character_API.get_pose_img_batch')
++                if profile_enabled:
++                    t_request_ms += (time.perf_counter() - t_request_start) * 1000.0
++            except Exception as err:
++                raise UnrealCVBatchResponseError(
++                    "UnrealCV batch request failed: "
++                    f"attempt={attempt} expected={expected_responses} actual=exception "
++                    f"command_index=unknown exception={type(err).__name__}: {err}"
++                ) from err
++
++            if isinstance(raw_responses, (list, tuple)):
++                actual_responses = len(raw_responses)
+             else:
+-                res_list = self.batch_cmd(cmd_list, decoders)
+-        except:
+-            print('batch cmd error')
+-            res_list = []
++                actual_responses = None
++
++            if actual_responses != expected_responses:
++                command_index = (
++                    min(actual_responses, expected_responses)
++                    if actual_responses is not None else 0
++                )
++                command = (
++                    cmd_list[command_index]
++                    if command_index < expected_responses else "<unexpected-extra-response>"
++                )
++                detail = (
++                    "UnrealCV batch response mismatch: "
++                    f"attempt={attempt} expected={expected_responses} "
++                    f"actual={actual_responses} response_type={type(raw_responses).__name__} "
++                    f"command_index={command_index} command={command!r}"
++                )
++                if actual_responses is not None and actual_responses < expected_responses and attempt == 1:
++                    print(f"{detail}; retrying_once=true")
++                    continue
++                raise UnrealCVBatchResponseError(detail)
++
++            res_list = list(raw_responses)
++            if decoders is not None:
++                t_decode_start = time.perf_counter() if profile_enabled else 0.0
++                for i, res in enumerate(res_list):
++                    try:
++                        res_list[i] = decoders[i](res)
++                    except Exception as err:
++                        raise UnrealCVBatchResponseError(
++                            "UnrealCV batch decode failed: "
++                            f"attempt={attempt} expected={expected_responses} "
++                            f"actual={actual_responses} command_index={i} "
++                            f"command={cmd_list[i]!r} response_type={type(res).__name__} "
++                            f"exception={type(err).__name__}: {err}"
++                        ) from err
++                if profile_enabled:
++                    t_decode_ms += (time.perf_counter() - t_decode_start) * 1000.0
++            break
+         t_batch_ms = (time.perf_counter() - t_batch_start) * 1000.0 if profile_enabled else 0.0
+         obj_pose_list = []
+         cam_pose_list = []
+@@ -629,12 +920,10 @@ class Character_API(UnrealCv_API):
+                 mask_list.append(res_list[start_point])
+                 start_point += 1
+             if use_depth:
+-                # image = 1 / self.decoder.decode_depth(res_list[start_point],bytesio=False)
+-                # image = self.decoder.decode_depth(res_list[start_point],bytesio=False)
+-                image = self.get_depth(cam_id,show=False)
+-                image = np.expand_dims(image, axis=-1)
++                image = res_list[start_point]
++                if image.ndim == 2:
++                    image = np.expand_dims(image, axis=-1)
+                 depth_list.append(image)  # 500 is the default max depth of most depth cameras
+-                # depth_list.append(res_list[start_point])  # 500 is the default max depth of most depth cameras
+                 start_point += 1
+ 
+         if profile_enabled:
+@@ -649,7 +938,10 @@ class Character_API(UnrealCv_API):
+                 f"total_ms={t_total_ms:.2f} est_batch_per_cam_ms={est_per_cam_ms:.2f}"
+             )
+ 
+-        return obj_pose_list, cam_pose_list, img_list, mask_list, depth_list
++        result = (obj_pose_list, cam_pose_list, img_list, mask_list, depth_list)
++        if return_extras:
++            result += (res_list[start_point:],)
++        return result
+ 
+     # Domain Randomization Functions: randomize texture
+     def set_texture(self, player, color=(1, 1, 1), param=(0, 0, 0), picpath=None, tiling=1, e_num=0): #[r, g, b, meta, spec, rough, tiling, picpath]
+@@ -827,4 +1119,4 @@ class Character_API(UnrealCv_API):
+                 path.append(coordinates[:3])
+             else:
+                 path.append(coordinates)
+-        return path
+\ No newline at end of file
++        return path
+diff --git a/gym_unrealcv/envs/base_env.py b/gym_unrealcv/envs/base_env.py
+index af0bf82..43793ef 100755
+--- a/gym_unrealcv/envs/base_env.py
++++ b/gym_unrealcv/envs/base_env.py
+@@ -8,7 +8,7 @@ import gym
+ import numpy as np
+ from gym import spaces
+ from gym_unrealcv.envs.utils import misc
+-from unrealcv.launcher import RunUnreal
++from gym_unrealcv.envs.utils.launcher import RunUnreal
+ from gym_unrealcv.envs.agent.character import Character_API
+ import random
+ import sys
+@@ -736,12 +736,19 @@ class UnrealCv_base(gym.Env):
+ 
+     def launch_ue_env(self):
+         # launch the UE4 binary
++        self.ue_binary.bootstrap_shadows = self.render_quality >= 0
+         env_ip, env_port = self.ue_binary.start(docker=self.docker, resolution=self.resolution, display=self.display,
+                                                opengl=self.use_opengl, offscreen=self.offscreen_rendering,
+-                                               nullrhi=self.nullrhi, sleep_time=self.sleep_time)
++                                               nullrhi=self.nullrhi, gpu_id=self.gpu_id,
++                                               sleep_time=self.sleep_time)
+ 
+         # connect to UnrealCV Server
+-        self.unrealcv = Character_API(port=env_port, ip=env_ip, resolution=self.resolution, comm_mode=self.comm_mode)
++        try:
++            self.unrealcv = Character_API(port=env_port, ip=env_ip, resolution=self.resolution, comm_mode=self.comm_mode)
++        except Exception:
++            # Startup failed before the caller could receive a usable API.
++            self.ue_binary.close()
++            raise
+         # self.unrealcv.client.request('r.Vulkan.EnableDefrag=0')
+         # RunUnreal passes ENV_MAP to the executable, so packaged environments
+         # already start on the requested map. Switching to the same level again
+@@ -750,7 +757,7 @@ class UnrealCv_base(gym.Env):
+         # legacy configurations that do not provide a startup map.
+         if self.ue_binary.env_map is None and self.env_name:
+             self.unrealcv.set_map(self.env_name)
+-        self.unrealcv.config_ue(quality=self.render_quality, Lumen=self.use_lumen)
++        self.unrealcv.config_ue(resolution=self.resolution, quality=self.render_quality, Lumen=self.use_lumen)
+ 
+         return True
+ 
+@@ -951,5 +958,8 @@ class UnrealCv_base(gym.Env):
+         cam_locs = []
+         for cam_id in range(0,self.unrealcv.get_camera_num()):
++            # Camera actors may register after get_camera_config() during reset.
++            if cam_id not in self.unrealcv.cam:
++                self.unrealcv.register_camera(cam_id)
+             # print(cam_id)
+             cam_loc = self.unrealcv.get_cam_location(cam_id)
+             cam_locs.append(cam_loc)
+diff --git a/gym_unrealcv/envs/track.py b/gym_unrealcv/envs/track.py
+index b67b06b..93d4073 100644
+--- a/gym_unrealcv/envs/track.py
++++ b/gym_unrealcv/envs/track.py
+@@ -68,8 +68,9 @@ class Track(UnrealCv_base):
+         # print(target_pos)
+         self.unrealcv.nav_to_goal(self.player_list[self.target_id], target_pos)
+         time.sleep(1)
+-        super(Track, self).random_app()
+-        object_list = self.unrealcv.get_objects()
++        if getattr(self, 'randomize_appearance', True):
++            super(Track, self).random_app()
++        object_list = self.unrealcv.get_objects() if getattr(self, 'randomize_scene_colors', True) else []
+         ############
+         for obj in object_list: #binary mask configure
+             if obj == self.player_list[self.target_id]:
+@@ -149,8 +150,14 @@ class Track(UnrealCv_base):
+         info['target_viewed'] = view_mat_tracker[target_id]  # target in the observable area
+ 
+         # detect target mask to determine if in the view (not work for some environment, which cannot rendering mask, like industrialArea)
+-        target_percent = self.unwrapped.unrealcv.check_visibility(self.cam_list[self.tracker_id],
+-                                                                  self.player_list[self.target_id])
++        if getattr(self, "disable_visibility_metrics", False):
++            # Dynamic lifecycle runners already measure object poses directly.
++            # Avoid the legacy per-step PNG mask RPC when Track visibility is
++            # not part of the requested benchmark output.
++            target_percent = 1
++        else:
++            target_percent = self.unwrapped.unrealcv.check_visibility(self.cam_list[self.tracker_id],
++                                                                      self.player_list[self.target_id])
+         info['target_viewed'] = int(target_percent > 0 and view_mat_tracker[target_id])
+ 
+         if target_percent <= 0:
+@@ -217,4 +224,3 @@ class Track(UnrealCv_base):
+         mask, bbox = self.unrealcv.get_bbox(mask, self.player_list[self.target_id], normalize=False)
+         mask_percent = mask.sum()/(self.resolution[0] * self.resolution[1])
+         return mask_percent
+-
+diff --git a/gym_unrealcv/envs/utils/launcher.py b/gym_unrealcv/envs/utils/launcher.py
+new file mode 100644
+index 0000000..8934e0f
+--- /dev/null
++++ b/gym_unrealcv/envs/utils/launcher.py
+@@ -0,0 +1,35 @@
++"""Project launch adjustment for the Linux UnrealZoo UE5.7 package."""
++
++import os
++import sys
++from configparser import ConfigParser
++
++from unrealcv.launcher import RunUnreal as UpstreamRunUnreal
++
++
++class RunUnreal(UpstreamRunUnreal):
++    bootstrap_shadows = True
++
++    def read_port(self):
++        # Upstream slices the final four characters, turning a private slot's
++        # Port=19340 into 9340 while UE still binds the full configured port.
++        if not os.path.exists(self.path2unrealcv):
++            return 9000
++        config = ConfigParser()
++        config.read(self.path2unrealcv)
++        return config.getint('UnrealCV.Core', 'Port')
++
++    def set_ue_options(self, cmd_exe=None, opengl=False, offscreen=False,
++                       nullrhi=False, gpu_id=None):
++        options = super().set_ue_options(
++            [] if cmd_exe is None else cmd_exe, opengl, offscreen, nullrhi, gpu_id
++        )
++        if (self.bootstrap_shadows and sys.platform.startswith('linux')
++                and not nullrhi
++                and os.path.basename(self.path2binary) == 'UnrealZoo_UE5_7'):
++            # Saved ShadowQuality=1 can stall this package at frame 3, before
++            # Gym connects. Override only startup; Character_API.config_ue
++            # applies the requested quality after the map has initialized.
++            # A command-line ini override leaves the slot's config file intact.
++            options.append('-ini:GameUserSettings:[ScalabilityGroups]:sg.ShadowQuality=0')
++        return options

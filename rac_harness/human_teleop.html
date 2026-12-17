@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAC-Nav Teleoperation</title>
+<style>
+  * { box-sizing: border-box }
+  :root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; background: #101518; color: #ecf1ef }
+  body { max-width: 1120px; margin: 0 auto; padding: 24px }
+  header, nav, .bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+  header { justify-content: space-between; margin-bottom: 18px }
+  h1 { margin: 0; font-size: 1.15rem; font-weight: 650 }
+  nav, .hint, .history, summary { color: #adbdb8 }
+  nav span { padding: .28rem .65rem; background: #1e292b; border-radius: 5px }
+  nav .connection { background: transparent }
+  .online { color: #7ce6b4 }
+  main { display: grid; grid-template-columns: minmax(0, 640px) minmax(215px, 1fr); gap: 18px }
+  .panel { border: 1px solid #2b3b3b; border-radius: 10px; background: #182123; padding: 14px }
+  .view { background: #0b0e0f; border-radius: 6px; width: 100%; aspect-ratio: 16/9; display: grid; place-items: center; overflow: hidden }
+  .view img { width: 100%; height: 100%; object-fit: contain }
+  .history { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px }
+  .history img, .history span { width: 100%; aspect-ratio: 16/9; background: #0e1415; border-radius: 4px; object-fit: cover }
+  aside { align-self: start }
+  h2 { margin: 0 0 10px; font-size: 1.04rem }
+  #instruction { white-space: pre-wrap; margin: 0; color: #f2f6f3 }
+  .goal { display: flex; align-items: center; gap: 17px; margin: 8px 0 }
+  .compass { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; border: 1px solid #4e7064; background: #122725 }
+  #arrow { display: block; color: #7ce6b4; font: 36px/1 system-ui; transform-origin: center }
+  #distance { font-size: 1.46rem; font-variant-numeric: tabular-nums }
+  .bar { justify-content: space-between; margin-top: 13px }
+  .feedback { padding: .4rem .65rem; background: #5e3a24; color: #ffdfb2; border-radius: 4px }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 11px; margin: 14px 0 }
+  kbd { color: #bff3d9; font-family: ui-monospace, monospace }
+  p { margin: .65rem 0 }
+  button { font: inherit; border: 1px solid #547466; border-radius: 6px; background: #245244; color: #effaf3; padding: .47rem .8rem; cursor: pointer }
+  button.secondary { background: #263132 }
+  button:disabled { opacity: .45; cursor: default }
+  button:focus-visible, summary:focus-visible { outline: 2px solid #a4f6c9; outline-offset: 3px }
+  dialog { border: 1px solid #4e7064; border-radius: 10px; background: #182123; color: inherit; max-width: 420px }
+  dialog::backdrop { background: #050909b0 }
+  [hidden] { display: none !important }
+  @media (max-width: 700px) { body { padding: 12px } main { grid-template-columns: 1fr } }
+</style>
+</head>
+<body>
+<header>
+  <h1>RAC-Nav Teleoperation</h1>
+  <nav aria-label="Evaluation progress">
+    <span id="practice">Practice</span><span id="vln">VLN</span><span id="pointgoal">PointGoal</span>
+    <span class="connection" id="connection" role="status">Connecting</span>
+  </nav>
+</header>
+<main>
+  <section class="panel" aria-label="Robot camera">
+    <div class="view"><span id="placeholder" class="hint">Start an episode to see the robot camera</span><img id="rgb" alt="Robot camera view" hidden></div>
+    <div id="history" class="history" aria-label="Last three camera frames"><span></span><span></span><span></span></div>
+    <div class="bar">
+      <span id="status" role="status">Waiting for connection</span>
+      <span id="feedback" class="feedback" role="status" hidden></span>
+      <span id="budget" class="hint"></span>
+    </div>
+    <div class="bar">
+      <button id="next" disabled>Start episode</button>
+      <button class="secondary" id="reset" hidden>Camera problem · Reset episode</button>
+      <button class="secondary" id="release" hidden>Pause and release GPU</button>
+    </div>
+  </section>
+  <aside class="panel">
+    <h2 id="task">Task</h2>
+    <p id="instruction" hidden></p>
+    <div id="goal" class="goal" hidden>
+      <div class="compass" aria-label="Goal heading"><span id="arrow">↑</span></div>
+      <div><div id="distance"></div><div class="hint" id="height"></div></div>
+    </div>
+    <div class="keys" aria-label="Keyboard controls">
+      <kbd>W / ↑</kbd><span>Forward 0.50 m</span>
+      <kbd>Shift + W / ↑</kbd><span>Forward 1.00 m</span>
+      <kbd>A / ← · D / →</kbd><span>Left · Right 15°</span>
+      <kbd>Q · E</kbd><span>Left · Right 45°</span>
+      <kbd>Space</kbd><span>Wait 0.5 s</span>
+      <kbd>Shift + Space</kbd><span>Wait 1.0 s</span>
+      <kbd class="only-vln" hidden>Enter × 2</kbd><span class="only-vln" hidden>End episode</span>
+    </div>
+    <details><summary>Navigation rules</summary><p id="rules"></p></details>
+  </aside>
+</main>
+<dialog id="stopDialog" aria-labelledby="stopTitle">
+  <h2 id="stopTitle">End VLN here?</h2>
+  <p>Press Enter again to submit or Esc to continue.</p>
+  <button id="cancel" class="secondary" autofocus>Continue episode</button>
+</dialog>
+<script>
+  const $ = id => document.getElementById(id);
+  const client = crypto.randomUUID();
+  const keys = { w:[1,1], arrowup:[1,1], a:[2], arrowleft:[2], d:[3], arrowright:[3], q:[2,2,2], e:[3,3,3], ' ':[4] };
+  let state = {}, painted = null, online = false, pending = false;
+  let sequence = 0;
+  const labels = {idle:'Ready to start', loading:'Loading scene…', ready:'Ready', busy:'Executing…',
+    saving:'Saving…', ended:'Episode saved', failed:'Episode interrupted. Reset to retry.', done:'All tasks complete'};
+  const loadingPhases = {starting_ue:'Starting Unreal Engine and loading map', scene_setup:'Checking scene and doors',
+    pedestrians:'Spawning pedestrians', first_frame:'Capturing the first frame'};
+  const releases = {operator_released:'GPU released. Restart this episode to continue.', idle_timeout:'GPU released after 30 minutes of inactivity'};
+  const endings = {stop:'Ended', budget_exhausted:'Step budget exhausted', pointgoal_arrival:'Arrived', episode_ended:'Ended'};
+
+  function frameKey(value) {
+    return value.frame_id ? value.attempt_id + '/' + value.frame_id : null;
+  }
+
+  async function request(path, payload, extra = {}, keepalive = false) {
+    const headers = {'X-Teleop-Client':client, ...extra};
+    const options = {headers, keepalive};
+    if (payload !== undefined) {
+      Object.assign(options, {method:'POST', body:JSON.stringify(payload)});
+      headers['Content-Type'] = 'application/json';
+    }
+    const response = await fetch(path, options);
+    const reply = await response.json();
+    if (!response.ok) throw new Error(reply.error);
+    return reply;
+  }
+
+  function showStatus() {
+    $('connection').textContent = online ? (state.controller ? 'Connected' : 'Another window is in control') : 'Disconnected';
+    $('connection').classList.toggle('online', online && state.controller);
+    let status = labels[state.status] || 'Waiting for connection';
+    if (state.status === 'loading') status = (loadingPhases[state.load_phase] || status) + ' · ' + (state.load_elapsed_s ?? 0) + ' s';
+    if (state.status === 'ready' && pending) status = labels.busy;
+    if (state.status === 'ended') status = (endings[state.end_reason] || '') + ' · ' + status;
+    if (state.status === 'idle' && state.release_reason) status = releases[state.release_reason] || status;
+    $('status').textContent = status;
+    const waiting = state.status === 'idle' || state.status === 'ended';
+    $('next').hidden = !waiting;
+    $('next').textContent = state.status === 'ended' ? 'Start next episode' : 'Start episode';
+    $('next').disabled = !online || !state.controller || !state.queue?.next || pending;
+    $('reset').hidden = !['ready','busy','loading','failed','saving'].includes(state.status);
+    $('reset').disabled = !online || !state.controller;
+    $('release').hidden = !['loading','ready'].includes(state.status);
+    $('release').disabled = !online || !state.controller || pending;
+    $('budget').textContent = Number.isInteger(state.remaining_steps) ? 'Remaining: ' + state.remaining_steps + ' steps' : '';
+    const message = state.feedback?.contact ? 'Contact interrupted the action' : state.feedback?.blocked ? 'Motion blocked' : '';
+    $('feedback').textContent = message;
+    $('feedback').hidden = !message;
+  }
+
+  async function render(update) {
+    const previous = state;
+    state = update.attempt_id === previous.attempt_id ? {...previous, ...update} :
+      {...update, controller:update.controller ?? previous.controller, queue:update.queue ?? previous.queue};
+    if (state.attempt_id !== previous.attempt_id) {
+      painted = null;
+      $('rgb').removeAttribute('src');
+      $('rgb').hidden = true;
+      $('placeholder').hidden = false;
+      $('history').replaceChildren(...Array.from({length:3}, () => document.createElement('span')));
+    }
+    if (state.queue) {
+      for (const [key, label] of [['practice','Practice'],['vln','VLN'],['pointgoal','PointGoal']]) {
+        $(key).textContent = label + ' ' + state.queue.counts[key].join('/');
+      }
+      if (!state.queue.next && ['idle','ended'].includes(state.status)) state.status = 'done';
+    }
+    const vln = state.task_type === 'vln';
+    $('task').textContent = vln ? 'VLN' : state.task_type === 'pointgoal' ? 'PointGoal' : 'Task';
+    $('instruction').textContent = state.instruction || '';
+    $('instruction').hidden = !state.instruction;
+    $('rules').textContent = state.rules || '';
+    document.querySelectorAll('.only-vln').forEach(element => element.hidden = !vln);
+    $('goal').hidden = !state.pointgoal;
+    if (state.pointgoal) {
+      const target = state.pointgoal;
+      $('arrow').style.transform = 'rotate(' + target.direction_deg + 'deg)';
+      $('distance').textContent = target.distance_m.toFixed(2) + ' m';
+      const dz = target.height_delta_m;
+      $('height').textContent = Math.abs(dz) <= 1 ? 'Same floor' : dz > 0 ? 'Higher floor' : 'Lower floor';
+    }
+    if ($('stopDialog').open && (state.status !== 'ready' || !state.controller)) $('stopDialog').close();
+    showStatus();
+
+    const key = frameKey(state);
+    if (key && key !== painted && update.rgb) {
+      const image = $('rgb');
+      image.src = update.rgb;
+      await image.decode();
+      if (frameKey(state) !== key) return;
+      $('placeholder').hidden = true;
+      image.hidden = false;
+      const history = state.history.map((source, index) => Object.assign(new Image(), {
+        src:source, alt:'Earlier frame ' + (index+1)
+      }));
+      $('history').replaceChildren(...Array.from({length:3-history.length}, () => document.createElement('span')), ...history);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (frameKey(state) === key) painted = key;
+    }
+  }
+
+  async function refresh() {
+    if (document.hidden || pending) return;
+    const ticket = sequence;
+    try {
+      const update = await request('/state', undefined, painted ? {'X-Teleop-Frame':painted} : {});
+      if (ticket !== sequence || pending) return;
+      online = true;
+      await render(update);
+    } catch (error) {
+      if (ticket !== sequence) return;
+      online = false;
+      showStatus();
+    }
+  }
+
+  async function send(path, payload, keyTime) {
+    pending = true;
+    sequence++;
+    showStatus();
+    try {
+      const reply = await request(path, payload);
+      const received = performance.now();
+      await render(reply.state || reply);
+      if (reply.receipt && keyTime !== undefined) {
+        request('/client-event', {event:'action_displayed', attempt_id:payload.attempt_id,
+          action_seq:payload.action_seq, key_ms:keyTime, response_ms:received, display_ms:performance.now()}).catch(() => {});
+      }
+    } catch (error) {
+      $('status').textContent = error.message;
+    } finally {
+      pending = false;
+      await refresh();
+    }
+  }
+
+  $('next').onclick = () => send('/session/next', {attempt_id:state.attempt_id ?? null});
+  $('reset').onclick = () => {
+    if (confirm('Archive this attempt and restart the task?')) send('/session/reset', {attempt_id:state.attempt_id});
+  };
+  $('release').onclick = () => {
+    if (confirm('Release the GPU? Saved episodes are retained and this episode restarts.')) {
+      send('/session/release', {attempt_id:state.attempt_id});
+    }
+  };
+  $('cancel').onclick = () => $('stopDialog').close();
+
+  window.addEventListener('keydown', event => {
+    const key = event.key.toLowerCase();
+    if (!(key in keys) && key !== 'enter' && key !== 'escape') return;
+    const activeTask = ['ready','busy','saving','loading'].includes(state.status);
+    if (activeTask) event.preventDefault();
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || pending || !online ||
+        !state.controller || state.status !== 'ready' || document.hidden || !document.hasFocus() ||
+        painted !== frameKey(state)) return;
+    if ($('stopDialog').open) {
+      if (key === 'escape') $('stopDialog').close();
+      if (key !== 'enter') return;
+      $('stopDialog').close();
+    } else if (key === 'enter') {
+      if (state.task_type === 'vln') $('stopDialog').showModal();
+      return;
+    } else if (!(key in keys)) return;
+    const actions = key === 'enter' ? [0] :
+      event.shiftKey && (key === 'w' || key === 'arrowup') ? [1,1,1,1] :
+      event.shiftKey && key === ' ' ? [4,4] : keys[key];
+    send('/action', {attempt_id:state.attempt_id, frame_id:state.frame_id, action_seq:state.last_action_seq+1, actions}, performance.now());
+  });
+  window.addEventListener('pagehide', () => request('/client-event', {event:'disconnect'}, {}, true).catch(() => {}));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && $('stopDialog').open) $('stopDialog').close();
+    if (!document.hidden) refresh();
+  });
+  refresh();
+  setInterval(refresh, 900);
+</script>
+</body>
+</html>

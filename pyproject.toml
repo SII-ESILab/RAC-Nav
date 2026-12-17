@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rac-nav"
+version = "1.0.0"
+description = "RAC-NavBench and standardized simulated social navigation evaluation"
+requires-python = ">=3.11"
+authors = [
+  {name = "Mengyang Li"},
+  {name = "Shengmin Song"},
+  {name = "Youquan Liu"},
+  {name = "Wenhui Wei"},
+  {name = "Alan Liang"},
+  {name = "Yu Yang"},
+  {name = "Runnan Chen"},
+  {name = "Yuexin Ma"},
+]
+dependencies = ["numpy>=1.24,<2", "scipy", "Pillow>=10.1", "requests"]
+
+[project.urls]
+Homepage = "https://rac-nav.github.io/"
+Repository = "https://github.com/SII-ESILab/RAC-Nav"
+Issues = "https://github.com/SII-ESILab/RAC-Nav/issues"
+
+[project.optional-dependencies]
+simulation = ["gym==0.10.9", "unrealcv==1.3.2", "opencv-python", "psutil", "PyYAML", "shapely", "osqp"]
+test = ["pytest>=8", "opencv-python", "psutil", "PyYAML", "shapely", "osqp"]
+
+[project.scripts]
+rac-navbench = "rac_navbench.dataset:main"
+rac-baseline = "baselines.__main__:main"
+rac-nav-report = "rac_harness.report:main"
+rac-nav-eval = "rac_harness.standard_eval:main"
+rac-nav-teleop = "rac_harness.human_teleop:main"
+
+[tool.setuptools.packages.find]
+include = ["baselines*", "rac_harness*", "rac_navbench*", "teleop*"]
+
+[tool.setuptools.package-data]
+baselines = ["registry.json", "camera_profiles/*.json", "patches/*.patch"]
+rac_harness = ["*.html", "*.json"]
+"rac_harness.simulation" = ["*.c"]
+"rac_navbench.data" = ["*.json"]
+"rac_navbench.vln" = ["*.json"]

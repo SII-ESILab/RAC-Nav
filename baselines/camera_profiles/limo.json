@@ -1,0 +1,74 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "limo",
+  "profile_id": "limo-released-camera-v1",
+  "task_type": "pointgoal",
+  "checkpoint": "pointgoal/LiMo/.weights/limo_trained_on_D_aug.safetensors",
+  "source_basis": "official_camera_calibration",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "pointgoal/LiMo/limo/configs/model/camera_info.yaml",
+      "commit": "b315fd67c1c731fd889dd1fc1ea8e493b0212ff3",
+      "url": "https://github.com/leggedrobotics/less-is-more/blob/b315fd67c1c731fd889dd1fc1ea8e493b0212ff3/limo/configs/model/camera_info.yaml"
+    },
+    {
+      "path": "pointgoal/LiMo/dataset_builder/src/visualize.py",
+      "commit": "b315fd67c1c731fd889dd1fc1ea8e493b0212ff3",
+      "url": "https://github.com/leggedrobotics/less-is-more/blob/b315fd67c1c731fd889dd1fc1ea8e493b0212ff3/dataset_builder/src/visualize.py"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.42568529400521365,
+          0.0003912305442886767,
+          0.7407325551088044
+        ],
+        "yaw_left_deg": -0.01167054922759588,
+        "pitch_up_deg": -0.011668680794062563,
+        "roll_clockwise_deg": -0.00458673283178751
+      },
+      "rgb": {
+        "projection": "opencv_fisheye",
+        "width": 476,
+        "height": 308,
+        "K": [
+          [
+            244.05108430203475,
+            0.0,
+            236.11386145656377
+          ],
+          [
+            0.0,
+            236.72937552218585,
+            153.6724002262796
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "D": [
+          -0.06150262047071293,
+          0.003455916289334078,
+          -0.001233506511528716,
+          -1.770797322903057e-07
+        ]
+      },
+      "depth": null
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [
+    "Render at the released 476x308 model-input calibration; original imagery is 1920x1280.",
+    "Invert the released T_camera_base; the official visualizer places ground at base Z=-0.57 m."
+  ],
+  "backend_parameters": {},
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}

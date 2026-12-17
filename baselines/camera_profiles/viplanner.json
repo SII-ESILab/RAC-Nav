@@ -1,0 +1,106 @@
+{
+  "schema": "method_camera_v1",
+  "method_key": "viplanner",
+  "profile_id": "viplanner-released-camera-v2",
+  "task_type": "pointgoal",
+  "checkpoint": "pointgoal/ViPlanner/.weights/model.pt",
+  "source_basis": "official_evaluator",
+  "source_configuration_resolved": true,
+  "sources": [
+    {
+      "path": "pointgoal/ViPlanner/omniverse/extension/omni.viplanner/omni/viplanner/config/carla_cfg.py",
+      "commit": "6fcf3c60f6fa3b28b3a11af054d6033825923789",
+      "url": "https://github.com/leggedrobotics/viplanner/blob/6fcf3c60f6fa3b28b3a11af054d6033825923789/omniverse/extension/omni.viplanner/omni/viplanner/config/carla_cfg.py"
+    },
+    {
+      "url": "https://github.com/isaac-sim/IsaacLab/blob/v1.0.0/source/extensions/omni.isaac.lab_assets/omni/isaac/lab_assets/anymal.py",
+      "tag": "v1.0.0"
+    },
+    {
+      "url": "https://github.com/isaac-sim/IsaacLab/blob/v1.0.0/source/extensions/omni.isaac.lab/omni/isaac/lab/sim/spawners/sensors/sensors_cfg.py",
+      "tag": "v1.0.0"
+    }
+  ],
+  "observation_dt_s": 0.1,
+  "views": [
+    {
+      "name": "front",
+      "pose": {
+        "reference": "floor",
+        "position_m": [
+          0.51,
+          0.0,
+          0.615
+        ],
+        "yaw_left_deg": -0.0,
+        "pitch_up_deg": 0.0,
+        "roll_clockwise_deg": 0.0
+      },
+      "rgb": {
+        "projection": "pinhole",
+        "width": 1280,
+        "height": 720,
+        "K": [
+          [
+            650.1052631578948,
+            0.0,
+            640.0
+          ],
+          [
+            0.0,
+            650.1052631578948,
+            360.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "depth": {
+        "projection": "pinhole",
+        "width": 848,
+        "height": 480,
+        "K": [
+          [
+            430.69473684210527,
+            0.0,
+            424.0
+          ],
+          [
+            0.0,
+            430.69473684210527,
+            240.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "min_m": 0.01,
+        "max_m": 1000000.0,
+        "unit": "meters",
+        "semantics": "distance_to_image_plane",
+        "range_policy": "zero"
+      }
+    }
+  ],
+  "preprocessing": "Released model preprocessing remains in native_backends.py; sensor geometry is applied before it",
+  "notes": [
+    "Released CARLA ANYmal-C camera profile; native RGB semantic frontend uses 1280x720 and depth uses 848x480.",
+    "Camera height 0.015 m above the nominal 0.6 m ANYmal-C base; RGB semantics are inferred, never taken from UE labels.",
+    "Keep the sensor clipping range distinct from the ROS frontend maximum depth: pixels beyond 15 m become invalid in native preprocessing.",
+    "Preserve the released ROS goal-to-camera and camera-plan-to-body transforms."
+  ],
+  "backend_parameters": {
+    "max_depth": 15.0,
+    "camera_offset_base_m": [
+      0.51,
+      0.0,
+      0.015
+    ]
+  },
+  "runtime_validation": "Real UE/model acceptance is recorded separately per run"
+}
