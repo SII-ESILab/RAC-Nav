@@ -23,7 +23,7 @@
 
 <p align="center">
   <a href="https://rac-nav.github.io/"><img src="https://img.shields.io/badge/Project%20Page-333399.svg?logo=googlehome&amp;logoColor=79baff" height="22" alt="Project Page"></a>
-  <a href="https://rac-nav.github.io/assets/RAC-Nav.pdf"><img src="https://img.shields.io/badge/Paper-PDF-b5212f.svg?logo=readme&amp;logoColor=white" height="22" alt="Paper (PDF)"></a>
+  <a href="https://arxiv.org/abs/2612.28726"><img src="https://img.shields.io/badge/arXiv-2612.28726-b5212f.svg?logo=arxiv&amp;logoColor=white" height="22" alt="arXiv:2612.28726"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-b7890a.svg" height="22" alt="Code license: MIT"></a>
   <a href="https://huggingface.co/datasets/SII-ESILab/RAC-NavBench"><img src="https://img.shields.io/badge/Hugging%20Face-Dataset-624aff.svg?logo=huggingface" height="22" alt="Hugging Face Dataset"></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/Docs-Quick%20Start-21845d.svg" height="22" alt="Quick Start"></a>
@@ -152,7 +152,11 @@ python -m pytest -q
   title  = {{RAC-Nav}: Benchmarking and Improving Social Robot Navigation in Dynamic Human Environments},
   author = {Li, Mengyang and Song, Shengmin and Liu, Youquan and Wei, Wenhui and
             Liang, Alan and Yang, Yu and Chen, Runnan and Ma, Yuexin},
-  year   = {2026}
+  year   = {2026},
+  eprint = {2612.28726},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  url = {https://arxiv.org/abs/2612.28726}
 }
 ```
 
